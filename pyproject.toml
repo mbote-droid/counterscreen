@@ -177,7 +177,7 @@ pretty = true
 
 [[tool.mypy.overrides]]
 # Third-party packages that ship no usable stubs.
-module = ["biotite.*", "statsmodels.*", "scipy.*", "pymc.*", "arviz.*"]
+module = ["biotite.*", "statsmodels.*", "scipy.*", "pymc.*", "arviz.*", "boltz.*"]
 ignore_missing_imports = true
 
 # ---------------------------------------------------------------------------
