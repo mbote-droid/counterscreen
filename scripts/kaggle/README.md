@@ -11,16 +11,25 @@ valid Python and nothing caught it (`BUILD_JOURNAL.md` ISSUE-029).
 |---|---|---|---|
 | 0 | `cell0_environment.py` | **off** | Which Python, which GPU, what is installed |
 | 1 | `cell1_resolve.py` | **off** | Does Boltz resolve for this interpreter at all |
-| 1b | `cell1b_nodeps_probe.py` | **off** | Only if still on 3.13: is `numpy<2.0` a hard requirement or a defensive pin |
-| 2 | `cell2_install.py` | **off** | Install it, visibly, with a hard time limit |
-| 3 | `cell3_metrics.py` | on | ipSAE, or PAE plus chain assignments — the check that decides the project |
+| 1b | `cell1b_nodeps_probe.py` | **off** | Optional. Whether `numpy<2.0` is a hard requirement. Not needed for the 3.12 route in cell 2 |
+| 2 | `cell2_install.py` | **off** | Create a separate Python 3.12 environment with `uv` and install Boltz there, visibly, with a hard time limit |
+| 3 | `cell3_metrics.py` | on | ipSAE, or PAE plus chain assignments, read from the 3.12 environment — the check that decides the project |
 
 Cells 0–2 run with the accelerator **off**. Installing and importing need no
 GPU, and a GPU session spends the 30 h/week quota at wall-clock rate whether
 or not the GPU is touched.
 
-Stop at cell 0 if it reports Python 3.13 and pin the notebook to the original
-environment first (`BUILD_JOURNAL.md` ISSUE-013). **Re-run cell 0 after
-pinning**: "original" means the image from when the notebook was created, so
-for a recent notebook it can also be 3.13. If it is, cell 1b is the next
-cheapest question.
+## Python 3.13 and the isolated environment
+
+Kaggle's image runs Python 3.13. Boltz pins `numpy<2.0`, which has no 3.13
+wheel, so installing Boltz into the image's interpreter tries to build numpy
+and scipy from source (`BUILD_JOURNAL.md` ISSUE-013).
+
+Cell 2 avoids this. It creates `/kaggle/working/boltz-venv` with Python 3.12
+using `uv`, installs Boltz there, and leaves the image's numpy and scipy alone.
+Cell 3 then inspects Boltz by running that environment's interpreter, so run
+cell 2 before cell 3. Nothing needs pinning in the notebook settings.
+
+The environment lives in `/kaggle/working`, so it survives a restart of the
+session only if the notebook is saved with its output. After a fresh session,
+run cell 2 again.

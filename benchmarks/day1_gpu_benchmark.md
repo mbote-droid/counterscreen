@@ -36,7 +36,8 @@ digest is recorded at run time into the provenance manifest instead.
 
 > Jobs do not span both T4s. Budget against **one 15 GB card**.
 >
-> **Use an environment with Python 3.12 or earlier.** Measured on 5 Nov:
+> **Install Boltz into a Python 3.12 environment.** `scripts/kaggle/cell2_install.py`
+> does this with `uv`, so the image's Python 3.13 is left alone. Measured on 5 Nov:
 > Boltz pins `numpy<2.0`, numpy gained 3.13 wheels only at 2.1, and scipy is
 > dragged below 3.13 wheel availability by the same constraint — so on 3.13
 > pip builds numpy and scipy from source, which fails without a Fortran

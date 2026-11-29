@@ -4,10 +4,9 @@ Paste the whole file into a Kaggle cell and run it. Run this one with the
 **accelerator off**: it needs no GPU, and a GPU session spends the 30 h/week
 quota at wall-clock rate whether or not the GPU is touched.
 
-If the Python version is 3.13, stop here and pin the notebook to the original
-environment before going on (`BUILD_JOURNAL.md` ISSUE-013): Boltz and Protenix
-may have no 3.13 wheels, and pip answers that by backtracking through the
-index for as long as you let it.
+If the Python version is 3.13, carry on: cell 2 installs Boltz into its own
+Python 3.12 environment, so the image's interpreter is never asked to build
+Boltz's old numpy pin (`BUILD_JOURNAL.md` ISSUE-013).
 """
 
 import importlib.metadata as md
@@ -39,9 +38,8 @@ def main() -> int:
             print(f"{package:9s}", "absent")
 
     if sys.version_info[:2] >= (3, 13):
-        print("\nSTOP: Python 3.13. Pin the notebook to the original environment")
-        print("before installing anything. BUILD_JOURNAL.md ISSUE-013.")
-        return 1
+        print("\nPython 3.13: do not install Boltz into this interpreter.")
+        print("Cell 2 installs it into a separate 3.12 environment. ISSUE-013.")
     return 0
 
 
