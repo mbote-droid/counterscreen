@@ -53,11 +53,7 @@ def main() -> int:
         print(line)
 
     compiling = sorted(
-        {
-            line.strip()
-            for line in output
-            if any(marker in line for marker in SOURCE_BUILD_MARKERS)
-        }
+        {line.strip() for line in output if any(marker in line for marker in SOURCE_BUILD_MARKERS)}
     )
     if compiling:
         print("\nSOURCE BUILDS — pip has no wheel for this interpreter:")
