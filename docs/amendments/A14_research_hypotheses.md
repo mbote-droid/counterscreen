@@ -5,7 +5,7 @@
 | Status | Registered on commit |
 | Date | 29 November 2026 |
 | Applies to | `PREREGISTRATION.md` (appended as amendment A14) |
-| Approval | Accepted by the project owner, 29 November 2026, with all parameters in §9 as proposed |
+| Approval | Approved 29 November 2026. All parameters in §9 are registered as listed |
 | Results existing at registration | None. Stage −1 has not run. No design has been scored. No model output exists. |
 
 Language: plain English. Each term is defined at first use.

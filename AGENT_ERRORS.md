@@ -109,7 +109,7 @@ the bioRxiv watermark for those pages — 299 characters each — and the
 assistant read that absence as the tables being absent, rather than as the
 extraction having failed.
 
-**Caught by.** *Human review.* The user said the table was there. Nothing in
+**Caught by.** *Human review.* A reviewer pointed out that the table was there. Nothing in
 the toolchain would have contradicted the claim; the per-page character counts
 were in front of the assistant and were misread as evidence for the conclusion
 rather than against the method.
