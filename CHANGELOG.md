@@ -13,13 +13,25 @@ git log and `PREREGISTRATION.md` amendments.
 ### Added
 - `CHANGELOG.md` (this file).
 - `SETUP.md` restored. It had been removed while 28 references to it remained.
+- Amendment A14 (29 Nov): research hypotheses RH1 to RH3 and analysis RA1, win
+  rules that depend on the number of pairs, a shuffled-label check and a fixed
+  feature list (`docs/amendments/A14_research_hypotheses.md`).
+- Requirements E-14 to E-17 (pending), decision D-7, and `METHODS.md` §8.1b.
+- Source-verification rule in `DATA.md`, and two unconfirmed binding-only
+  datasets in its sources table.
 
 ### Changed
 - `boltz` added to the mypy missing-imports list, because it is installed only
   in the notebook environment and never in the project's own environment.
+- Kaggle cell 2 installs Boltz in an isolated Python 3.12 environment instead
+  of the notebook's Python 3.13, and cell 3 reads it from there
+  (`BUILD_JOURNAL.md` ISSUE-013).
 
 ### Fixed
 - Formatting of `scripts/kaggle/cell1_resolve.py`, which failed `make lint`.
+- Wording only: the approval line of amendment A14 and one entry in
+  `AGENT_ERRORS.md` no longer refer to a person by role. No rule, threshold or
+  hypothesis changed.
 
 ## [0.5.x] — 2 to 5 November
 
