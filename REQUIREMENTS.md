@@ -94,6 +94,10 @@ A requirement with no verification method is not a requirement; it is a wish.
 | E-11 | The control panel shall be data the campaign reads, not a test fixture | `load_catalogue` over `controls.yaml`; the floor is asserted from it | **verified** — `FINDINGS.md` F-23 |
 | E-12 | A control's sequence shall come from the construct, not the modelled coordinates | gapped chain refused; `entity_poly` gives 203 and 246 aa | **verified** — `FINDINGS.md` F-23 |
 | E-13 | A negative shall not be derived from a multi-chain control | refused for the 7OW6 TCR | **verified** — `FINDINGS.md` F-23 |
+| E-14 | The full pipeline run on 1,000 shuffled-label datasets shall report a win in no more than 5% of runs, otherwise no result is reported | — | **pending** — needs the evaluation set and the pipeline; amendment A14 §2.9 |
+| E-15 | No win or loss shall be declared below 80 pairs, and the required ΔAUROC shall follow the sample-size tiers | — | **pending** — needs the evaluation set; amendment A14 §2.7 |
+| E-16 | Binders shall be clustered by sequence similarity and no cluster shall span training and test data | — | **pending** — needs the evaluation set; amendment A14 §2.5 |
+| E-17 | A data source shall not be ingested until its `DATA.md` row is confirmed and its quoted numbers are traced to the original source | — | **pending** — needs the sources to be read; amendment A14 §11.4 |
 
 ## P · Provenance and reproducibility
 
@@ -147,11 +151,12 @@ A requirement with no verification method is not a requirement; it is a wish.
 | | Count |
 |---|---|
 | Verified | 85 |
-| Pending | 4 |
-| **Total** | **89** |
+| Pending | 8 |
+| **Total** | **93** |
 
 Every pending requirement is blocked on something this environment cannot
-supply: a GPU, returned experimental data, or an unreachable source. None is
+supply: a GPU, returned experimental data, an unreachable source, or an
+evaluation set that has not yet been assembled. None is
 pending for want of effort. S-11, the one specification ambiguity on the list,
 was settled by amendment A9 on 4 November 2026 rather than left for the
 campaign to resolve at the keyboard.

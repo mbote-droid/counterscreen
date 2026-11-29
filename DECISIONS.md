@@ -429,6 +429,22 @@ checker is not a constraint on the running program** — recorded as E-3.
 
 ---
 
+## D-7 · The win criterion depends on the number of pairs
+
+**Question.** What improvement in AUROC should count as a real win for the specificity margin over the raw confidence score, given that the number of labelled pairs is not yet known?
+
+**Candidate set.** A single fixed threshold of 0.10. A single fixed threshold of 0.15. No threshold, with the interval reported alone. A threshold that depends on the number of pairs.
+
+**Coarse filter.** A simulation with two correlated scores, a baseline AUROC of 0.65, a correlation of 0.5 between the scores, balanced classes and 300 repeats. At 40 pairs, an improvement of 0.10 is detected with its confidence interval excluding zero in about 21% of repeats, and 0.15 in about 43%. At 160 pairs the figures are about 65% and 96%. A fixed threshold at the registered floor of 40 pairs would therefore almost always return "no win", whether or not the improvement exists.
+
+**Specialised narrowing.** A threshold that depends on the number of pairs: no win or loss below 80 pairs, 0.15 from 80 to 159, 0.10 from 160. The tiers follow the simulated detection rates.
+
+**Iterations.** The first draft used 0.10 at every size. The simulation showed it could not be met at the floor, so it was replaced.
+
+**Validation.** The simulation assumptions are not measured. The power analysis registered in `PREREGISTRATION.md` §7 is repeated on real data before scoring, and any change is an amendment made before scoring. The rule is registered in amendment A14 §2.7.
+
+---
+
 ## What this file deliberately does not claim
 
 Every decision above is a **method-selection** decision, supported by

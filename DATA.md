@@ -22,6 +22,12 @@ identifier and the retrieval date, and attach the checksum of what was
 actually downloaded to the provenance manifest. A licence identifier
 remembered from elsewhere is not a confirmation.
 
+Confirmation also records, per amendment A14 §11.4: the publication date and any
+retraction or correction of the work; that each number quoted from the literature
+agrees with the original source; and whether the structures or sequences to be
+scored appear in a folding model's training data. A number that cannot be traced
+to its original source is marked unverified.
+
 ## Sources
 
 | Source | What we take | Terms | Obligation on us | Status |
@@ -33,6 +39,8 @@ remembered from elsewhere is not a confirmation.
 | VDJdb | TCR specificity records | Attribution-style, believed CC-BY | Attribute, and cite the contributing studies, not only the database | `unconfirmed` |
 | Open Data Commons source (ODC-ODbL) | To be identified | ODbL 1.0, share-alike | Share-alike reaches derived databases: a derived database we publish must carry ODbL too | `unconfirmed` |
 | Foldseek reference databases | Novelty search against known folds (gate G9) | Depends on the specific database built or downloaded | Record which database build was used; terms follow its constituent sources | `unconfirmed` |
+| Binder meta-analysis dataset (Zenodo 15722219) | Binary binding labels and features for 3,766 de novo binders across 15 targets; binding only, no mutant/wild-type pairs | Read the record's licence field | Cite the dataset and its source publications; never report it as evidence of specificity | `unconfirmed` |
+| Anthropic protein-binder-design dataset (Hugging Face) | Binding calls for 1,440 designs across 16 targets; binding only | Read the dataset card's licence | Cite the dataset; never report it as evidence of specificity | `unconfirmed` |
 
 ## Why the share-alike rows matter most
 

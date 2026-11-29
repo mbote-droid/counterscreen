@@ -136,6 +136,19 @@ Control sequence provenance, including any substitution of the intended panel: `
 
 Because the registered minimum is four targets, the full random-slope model is frequently not identifiable at the available n. The estimator is therefore a pre-registered ladder, descended only on a stated failure and never on taste: rung 1 `binds ~ margin + (1 + margin | target)`; rung 2 `binds ~ margin + (1 | target)`; rung 3 `binds ~ margin` with target-clustered robust standard errors. Rung used: `[FILL]`. Descending a rung is itself reported, since it says the data could not support the model the analysis wanted.
 
+### 8.1b Research hypotheses
+
+Four questions are registered in amendment A14 (`docs/amendments/A14_research_hypotheses.md`) and answered on the public evaluation set of §8.1.
+
+- **RH1.** Does the paired margin separate specific binders from non-specific ones better than the raw target confidence score?
+- **RH2.** Does disagreement between folding models flag designs whose margin is wrong?
+- **RH3.** Does a margin built from pTMEnergy beat a margin built from ipSAE?
+- **RA1.** Among a fixed list of five features, which combination predicts best?
+
+Each is decided by one rule: the improvement in AUROC must reach a size set by the number of pairs available, and its 95% confidence interval must exclude zero. With few pairs no win or loss is declared. The full pipeline is first run on shuffled labels, and if it reports wins in more than 5% of those runs, no result is reported.
+
+Result: `[FILL]`
+
 ### 8.2 Raw experimental data re-analysis
 
 `[FILL — conditional on designs being selected and tested]`
