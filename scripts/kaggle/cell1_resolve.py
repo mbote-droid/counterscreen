@@ -45,7 +45,10 @@ def main() -> int:
             f"No resolvable {PACKAGE} version for Python {sys.version_info.major}."
             f"{sys.version_info.minor}; the resolver is backtracking."
         )
-        print("Pin the notebook to the original environment. BUILD_JOURNAL.md ISSUE-013.")
+        print(
+            "Run cell 2: it installs Boltz in a separate Python 3.12 environment. "
+            "BUILD_JOURNAL.md ISSUE-013."
+        )
         return 2
 
     output = (result.stdout + result.stderr).strip().splitlines()
@@ -60,8 +63,8 @@ def main() -> int:
         for line in compiling[:8]:
             print(" ", line)
         print("On Python 3.13 this is numpy and scipy, pulled below their 3.13")
-        print("wheels by boltz's numpy<2.0 pin. Pin the notebook to Python 3.12")
-        print("or earlier rather than waiting. BUILD_JOURNAL.md ISSUE-013.")
+        print("wheels by boltz's numpy<2.0 pin. Do not wait for it: run cell 2, which")
+        print("installs Boltz in a separate Python 3.12 environment. BUILD_JOURNAL.md ISSUE-013.")
     print("\nexit code", result.returncode)
     if result.returncode != 0:
         print(f"pip exited {result.returncode}. If the lines above name a version")

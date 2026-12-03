@@ -10,7 +10,10 @@ uses no notebook-only syntax, so pasting it into a cell runs it.
 """
 
 import ast
+import importlib.util
 import pathlib
+import sys
+import types
 
 import pytest
 
@@ -68,3 +71,46 @@ def test_each_cell_says_what_it_answers(path: pathlib.Path) -> None:
     docstring = ast.get_docstring(tree)
     assert docstring, f"{path.name} has no module docstring"
     assert len(docstring.splitlines()) > 1, f"{path.name} documents only a title"
+
+
+def _load_cell3() -> types.ModuleType:
+    spec = importlib.util.spec_from_file_location("cell3_metrics", KAGGLE / "cell3_metrics.py")
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_cell3_stops_when_the_environment_is_present_but_not_executable(
+    tmp_path: pathlib.Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """ISSUE-031: a present interpreter that cannot run must not be probed."""
+    cell3 = _load_cell3()
+    python = tmp_path / "python"
+    python.write_text("#!/bin/sh\n")
+    python.chmod(0o644)
+    monkeypatch.setattr(cell3, "VENV_PYTHON", python)
+    assert cell3.main() == cell3.UNUSABLE_ENVIRONMENT
+    assert "run cell 2 again" in capsys.readouterr().out.lower()
+
+
+def test_cell3_stops_on_a_broken_symlink(
+    tmp_path: pathlib.Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A dangling link is present, not absent, and must not fall back."""
+    cell3 = _load_cell3()
+    link = tmp_path / "python"
+    link.symlink_to(tmp_path / "missing-interpreter")
+    monkeypatch.setattr(cell3, "VENV_PYTHON", link)
+    assert cell3.main() == cell3.UNUSABLE_ENVIRONMENT
+    assert "cannot run" in capsys.readouterr().out
+
+
+def test_cell3_reports_a_working_interpreter_as_usable() -> None:
+    cell3 = _load_cell3()
+    assert cell3.unusable_reason(pathlib.Path(sys.executable)) is None

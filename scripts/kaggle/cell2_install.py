@@ -12,6 +12,9 @@ prefix, so a stall is obvious; a log file, so the evidence survives a lost
 browser connection; and a hard kill, so it cannot run for an hour saying
 nothing (`BUILD_JOURNAL.md` ISSUE-027).
 
+Safe to run again: an existing environment is replaced, which is what a
+restarted session needs.
+
 Accelerator off: installing needs no GPU.
 """
 
@@ -70,7 +73,7 @@ def main() -> int:
                 print(f"\nCould not install uv (exit {status}). Log: {LOG}")
                 return status
         status = stream(
-            ["uv", "venv", "--python", PYTHON_VERSION, "--seed", str(VENV)],
+            ["uv", "venv", "--clear", "--python", PYTHON_VERSION, "--seed", str(VENV)],
             log,
             start,
         )
