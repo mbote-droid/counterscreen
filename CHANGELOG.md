@@ -11,6 +11,8 @@ git log and `PREREGISTRATION.md` amendments.
 ## [Unreleased]
 
 ### Added
+- Day-1 sheet: Boltz 2.2.1 install and source inspection recorded (3 Dec). Confidence
+  outputs seen in source only; to be confirmed on the first prediction.
 - `CHANGELOG.md` (this file).
 - `SETUP.md` restored. It had been removed while 28 references to it remained.
 - Amendment A14 (29 Nov): research hypotheses RH1 to RH3 and analysis RA1, win
