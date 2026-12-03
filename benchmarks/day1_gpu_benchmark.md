@@ -56,7 +56,7 @@ taken.
 | ProteinMPNN runs | sequences produced for that backbone | `TO RECORD` |
 | ESMFold runs | monomer prediction produced | `TO RECORD` |
 | Protenix installs and runs | complex prediction produced | `TO RECORD` |
-| Boltz installs and runs | complex prediction produced | `TO RECORD` |
+| Boltz installs and runs | complex prediction produced | Installed: 2.2.1 in a Python 3.12 venv (cell 2, 3 Dec). Prediction not yet run. |
 | PyRosetta installs and licenses | interface score produced, or fallback selected per §7.3 | `TO RECORD` |
 | Foldseek installs, PDB database downloads | TM-score returned against a known structure | `TO RECORD` |
 | `binder-prescreen` installs | `--skip-prior-art` runs clean on a test FASTA | `TO RECORD` |
@@ -81,7 +81,7 @@ Record exactly what each model emits, not whether it "has confidence":
 | Model | Metrics emitted | PAE matrix available | Chain assignments available |
 |---|---|---|---|
 | Protenix | `TO RECORD` | `TO RECORD` | `TO RECORD` |
-| Boltz | `TO RECORD` | `TO RECORD` | `TO RECORD` |
+| Boltz 2.2.1 | Source inspection, 3 Dec (not yet from a prediction): the writer emits `pae`, `ptm`, `iptm`, `plddt` and per-chain values (`data/write/writer.py`; the pair/chain logic is in `model/layers/confidence_utils.py`). `pTMEnergy` was not searched for. | Yes in source: `main.py` carries the full-PAE option (`--write_full_pae`). Confirm the file on the first prediction. | Yes in source: chain handling is throughout the writer and confidence code. Confirm the chain order in the output on the first prediction. |
 | ESMFold | `TO RECORD` | `TO RECORD` | `TO RECORD` |
 
 `counterscreen.fold.adapter.objective_has_an_input` applies this rule to an
