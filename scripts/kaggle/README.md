@@ -16,9 +16,12 @@ valid Python and nothing caught it (`BUILD_JOURNAL.md` ISSUE-029).
 | 3 | `cell3_metrics.py` | on | ipSAE, or PAE plus chain assignments, read from the 3.12 environment — the check that decides the project |
 | 4 | `cell4_smoke_prediction.py` | **on** | One real Boltz prediction: seconds, peak GPU memory, whether the PAE file and chain order are written, and whether pTMEnergy exists. Plumbing input, not a result |
 
-Cells 0–2 run with the accelerator **off**. Installing and importing need no
-GPU, and a GPU session spends the 30 h/week quota at wall-clock rate whether
-or not the GPU is touched.
+Cells 0–2 need no GPU, and a GPU session spends the 30 h/week quota at
+wall-clock rate whether or not the GPU is touched. **When the run will go on to
+cell 4, switch the accelerator on before cell 0 and run every cell in one
+session.** Switching it later restarts the session and the environment from
+cell 2 may not survive, so the install would be repeated and nothing would be
+saved. Use the accelerator-off route only for runs that stop at cell 3.
 
 ## Python 3.13 and the isolated environment
 
