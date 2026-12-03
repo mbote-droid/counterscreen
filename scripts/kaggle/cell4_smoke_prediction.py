@@ -75,7 +75,7 @@ for p in files:
                 print(f"  {k} = {v}")
         break
 for p in files:
-    if p.suffix == ".npz":
+    if p.suffix == ".npz" and "predictions" in p.parts:
         arrays = np.load(p)
         print(f"\n{p.name}:", {k: arrays[k].shape for k in arrays.files})
 chains = {}

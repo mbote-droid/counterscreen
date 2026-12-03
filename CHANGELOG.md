@@ -11,6 +11,9 @@ git log and `PREREGISTRATION.md` amendments.
 ## [Unreleased]
 
 ### Added
+- Day-1 sheet: first measured Boltz prediction (179 residues, T4): about 22 s in the
+  prediction step, 64 s wall clock, peak memory about 2.7 GB. Full PAE matrix is written;
+  no ipSAE and no pTMEnergy are emitted.
 - Kaggle cell 4: one timed Boltz prediction on a plumbing input, with a pTMEnergy and
   PAE-file check, for the Day-1 sheet.
 - Day-1 sheet: Boltz 2.2.1 install and source inspection recorded (3 Dec). Confidence
@@ -32,6 +35,8 @@ git log and `PREREGISTRATION.md` amendments.
   (`BUILD_JOURNAL.md` ISSUE-013).
 
 ### Fixed
+- Cell 4 crashed when listing arrays in an unrelated output file; it now reads only
+  the prediction files.
 - Kaggle cell 3 no longer treats a present but unrunnable Boltz environment as a
   verdict on Boltz; it says to run cell 2 again (`BUILD_JOURNAL.md` ISSUE-031).
   Cell 2 can be re-run over an existing environment, and cell 1 no longer gives

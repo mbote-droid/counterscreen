@@ -56,7 +56,7 @@ taken.
 | ProteinMPNN runs | sequences produced for that backbone | `TO RECORD` |
 | ESMFold runs | monomer prediction produced | `TO RECORD` |
 | Protenix installs and runs | complex prediction produced | `TO RECORD` |
-| Boltz installs and runs | complex prediction produced | Installed: 2.2.1 in a Python 3.12 venv (cell 2, 3 Dec). Prediction not yet run. |
+| Boltz installs and runs | complex prediction produced | **Pass.** 2.2.1 in a Python 3.12 venv; one 179-residue prediction produced on a T4 (cell 4, 3 Dec). |
 | PyRosetta installs and licenses | interface score produced, or fallback selected per §7.3 | `TO RECORD` |
 | Foldseek installs, PDB database downloads | TM-score returned against a known structure | `TO RECORD` |
 | `binder-prescreen` installs | `--skip-prior-art` runs clean on a test FASTA | `TO RECORD` |
@@ -70,7 +70,7 @@ Record which is the case: `TO RECORD`.
 
 | Check | Pass condition | Result |
 |---|---|---|
-| Interface confidence metric available | **ipSAE emitted directly**, or **a PAE matrix plus chain assignments** so ipSAE can be computed | `TO RECORD` |
+| Interface confidence metric available | **ipSAE emitted directly**, or **a PAE matrix plus chain assignments** so ipSAE can be computed | **Boltz: pass in principle.** Full PAE matrix written. Chain order still to be read from the PDB. Protenix and ESMFold not yet run. |
 
 **If neither holds for any model in the stack, `PROTOCOL.md` §7.1 has no
 input and the plan must change before Day 2.** Stop and report rather than
@@ -81,7 +81,7 @@ Record exactly what each model emits, not whether it "has confidence":
 | Model | Metrics emitted | PAE matrix available | Chain assignments available |
 |---|---|---|---|
 | Protenix | `TO RECORD` | `TO RECORD` | `TO RECORD` |
-| Boltz 2.2.1 | Source inspection, 3 Dec (not yet from a prediction): the writer emits `pae`, `ptm`, `iptm`, `plddt` and per-chain values (`data/write/writer.py`; the pair/chain logic is in `model/layers/confidence_utils.py`). `pTMEnergy` was not searched for. | Yes in source: `main.py` carries the full-PAE option (`--write_full_pae`). Confirm the file on the first prediction. | Yes in source: chain handling is throughout the writer and confidence code. Confirm the chain order in the output on the first prediction. |
+| Boltz 2.2.1 | Measured 3 Dec on a 179-residue, two-chain input: `ptm`, `iptm`, `protein_iptm`, `chains_ptm`, `pair_chains_iptm`, `complex_plddt`, `complex_iplddt`, `complex_pde`, `complex_ipde`, `confidence_score`, plus per-residue pLDDT. **No ipSAE. No pTMEnergy.** | **Yes.** `pae_*.npz` is 179 × 179 for 179 residues (written with `--write_full_pae`); `pde_*.npz` likewise. | PDB written with both chains. Chain boundaries to confirm from the PDB: cell 4's chain check crashed on an unrelated file (fixed), so the order is not yet recorded. |
 | ESMFold | `TO RECORD` | `TO RECORD` | `TO RECORD` |
 
 `counterscreen.fold.adapter.objective_has_an_input` applies this rule to an
@@ -92,7 +92,7 @@ rather than by recollection.
 
 | Measurement | Seconds | Notes |
 |---|---|---|
-| Co-folding, truncated construct (~190 residues) | `TO RECORD` | the screening tier |
+| Co-folding, truncated construct (~190 residues) | 64 wall clock, about 22 in the prediction step | Boltz-2, one T4, no MSA, one sample; 179 residues. Peak GPU memory about 2.7 GB (sampled every 2 s). The wall clock includes model loading. Plumbing input, not the real construct. |
 | Co-folding, full complex (~390 residues) | `TO RECORD` | finalists only |
 | RFdiffusion, one backbone | `TO RECORD` | |
 | ESMFold, one monomer | `TO RECORD` | |
