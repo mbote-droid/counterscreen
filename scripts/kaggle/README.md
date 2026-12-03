@@ -30,6 +30,12 @@ using `uv`, installs Boltz there, and leaves the image's numpy and scipy alone.
 Cell 3 then inspects Boltz by running that environment's interpreter, so run
 cell 2 before cell 3. Nothing needs pinning in the notebook settings.
 
-The environment lives in `/kaggle/working`, so it survives a restart of the
-session only if the notebook is saved with its output. After a fresh session,
-run cell 2 again.
+The environment lives in `/kaggle/working`. **Changing the accelerator restarts
+the session, and the environment may not survive it** (`BUILD_JOURNAL.md`
+ISSUE-031). Cell 3 now says so instead of failing. Two ways to avoid it:
+
+- Switch the accelerator on before cell 0 and run all the cells in one
+  session. This costs a few minutes of GPU quota during the install.
+- Or run cells 0 to 2 first, switch the accelerator, and run cell 2 again
+  before cell 3. Cell 2 replaces an existing environment, so it is safe to
+  repeat.

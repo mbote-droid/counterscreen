@@ -490,3 +490,25 @@ verdict and stops while a script keeps its exit code.
 **Regression test.** Covered by the existing guard assertion in
 `tests/contract/test_kaggle_cells.py`; the notebook path is exercised by
 running a cell with `IPython` injected into `sys.modules`.
+
+### ISSUE-031 · Cell 3 could not run the Boltz environment after the accelerator was changed · 2 Dec
+
+**Symptom.** Cell 3, run on a T4 after cells 0 to 2 had run with the
+accelerator off, stopped with `PermissionError: [Errno 13] Permission denied:
+'/kaggle/working/boltz-venv/bin/python'`.
+**Diagnosis.** The environment's interpreter was present but could not be
+executed. The likely cause is that changing the accelerator restarted the
+session and the environment was restored without its executable permission or
+without the interpreter it points to. This is not confirmed. The defect in the
+cell is independent of the cause: it treated "the path exists" as "the
+interpreter works", and if the path had not existed it would have fallen back
+to the image's Python 3.13, where `import boltz` fails, and reported that as a
+verdict on Boltz.
+**Fix.** Cell 3 checks that the interpreter is executable and starts, and
+otherwise stops with a distinct status and the instruction to run cell 2 again.
+It falls back to the current interpreter only when no environment exists at all,
+and says so. Cell 2 now passes `--clear` so it can be run again over an
+existing environment. The README describes both ways round the restart. Cell 1
+no longer tells the operator to pin the notebook, advice made stale by cell 2.
+**Regression test.** `tests/contract/test_kaggle_cells.py` runs cell 3 against an
+interpreter that is present but not executable and against a broken symlink.

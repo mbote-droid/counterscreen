@@ -28,6 +28,10 @@ git log and `PREREGISTRATION.md` amendments.
   (`BUILD_JOURNAL.md` ISSUE-013).
 
 ### Fixed
+- Kaggle cell 3 no longer treats a present but unrunnable Boltz environment as a
+  verdict on Boltz; it says to run cell 2 again (`BUILD_JOURNAL.md` ISSUE-031).
+  Cell 2 can be re-run over an existing environment, and cell 1 no longer gives
+  advice that cell 2 made stale.
 - Formatting of `scripts/kaggle/cell1_resolve.py`, which failed `make lint`.
 - Wording only: the approval line of amendment A14 and one entry in
   `AGENT_ERRORS.md` no longer refer to a person by role. No rule, threshold or
