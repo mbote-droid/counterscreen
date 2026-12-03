@@ -14,6 +14,7 @@ valid Python and nothing caught it (`BUILD_JOURNAL.md` ISSUE-029).
 | 1b | `cell1b_nodeps_probe.py` | **off** | Optional. Whether `numpy<2.0` is a hard requirement. Not needed for the 3.12 route in cell 2 |
 | 2 | `cell2_install.py` | **off** | Create a separate Python 3.12 environment with `uv` and install Boltz there, visibly, with a hard time limit |
 | 3 | `cell3_metrics.py` | on | ipSAE, or PAE plus chain assignments, read from the 3.12 environment — the check that decides the project |
+| 4 | `cell4_smoke_prediction.py` | **on** | One real Boltz prediction: seconds, peak GPU memory, whether the PAE file and chain order are written, and whether pTMEnergy exists. Plumbing input, not a result |
 
 Cells 0–2 run with the accelerator **off**. Installing and importing need no
 GPU, and a GPU session spends the 30 h/week quota at wall-clock rate whether

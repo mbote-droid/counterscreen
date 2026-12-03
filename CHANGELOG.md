@@ -11,6 +11,8 @@ git log and `PREREGISTRATION.md` amendments.
 ## [Unreleased]
 
 ### Added
+- Kaggle cell 4: one timed Boltz prediction on a plumbing input, with a pTMEnergy and
+  PAE-file check, for the Day-1 sheet.
 - `CHANGELOG.md` (this file).
 - `SETUP.md` restored. It had been removed while 28 references to it remained.
 - Amendment A14 (29 Nov): research hypotheses RH1 to RH3 and analysis RA1, win
