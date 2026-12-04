@@ -445,6 +445,22 @@ checker is not a constraint on the running program** — recorded as E-3.
 
 ---
 
+## D-8 · How to get pTMEnergy out of Boltz
+
+**Question.** Boltz 2.2.1 does not write pTMEnergy, and it does not write the raw PAE logits that pTMEnergy is built from. How is RH3 (amendment A14) to be run?
+
+**Candidate set.** Drop RH3, as A14 allows when the inputs are unavailable. Edit Boltz's installed source to save the logits. Wrap two Boltz methods from outside, without editing Boltz, and save the logits beside the normal outputs.
+
+**Coarse filter.** Boltz computes `pae_logits` in its confidence module and discards them before writing (cell 4 output, 3 Dec). Editing installed source makes the run depend on a modified copy of someone else's package and is hard to review. Dropping RH3 gives up a hypothesis that needed only extra output.
+
+**Specialised narrowing.** The wrapper in `scripts/kaggle/cell5_ptmenergy.py` wraps `Boltz2.forward` and `BoltzWriter.write_on_batch_end`, then runs Boltz's own command line. It saves one extra file per model and changes no score Boltz writes. It refuses to run on any Boltz version other than 2.2.1. pTMEnergy is computed from the saved logits by `counterscreen.score.ptm_energy`, which follows Nori et al. 2025, Eq. 8.
+
+**Iterations.** None yet.
+
+**Validation.** Cell 5 checks three things on every run before a value is recorded: the logits have shape (residues, residues, 64) with the chains in order; their expected error equals the PAE file Boltz wrote; and an ipTM recomputed from them is within 0.02 of the ipTM Boltz wrote. If any fails, no pTMEnergy is recorded. pTMEnergy depends on the scale of the logits, so it is only compared within one model, as a margin.
+
+---
+
 ## What this file deliberately does not claim
 
 Every decision above is a **method-selection** decision, supported by
