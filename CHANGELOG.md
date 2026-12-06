@@ -11,6 +11,8 @@ git log and `PREREGISTRATION.md` amendments.
 ## [Unreleased]
 
 ### Added
+- Kaggle cell 6: six seeded predictions of one input to measure the spread of each
+  confidence metric and to test whether a seed reproduces a result.
 - Kaggle cell 5 and `counterscreen.score.ptm_energy`: save Boltz's PAE logits through a
   wrapper (Boltz is not edited) and compute pTMEnergy from them, with checks against
   Boltz's own PAE and ipTM (DECISIONS.md D-8).
