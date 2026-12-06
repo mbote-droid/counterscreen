@@ -11,6 +11,9 @@ git log and `PREREGISTRATION.md` amendments.
 ## [Unreleased]
 
 ### Added
+- Day-1 sheet: cell 5 result (6 Dec). The saved PAE logits reproduce Boltz's PAE file and
+  ipTM, chain order confirmed, pTMEnergy obtainable. Two identical-input runs gave ipTM
+  0.786 and 0.603, noted as an early warning for the noise floor.
 - Day-1 sheet: first measured Boltz prediction (179 residues, T4): about 22 s in the
   prediction step, 64 s wall clock, peak memory about 2.7 GB. Full PAE matrix is written;
   no ipSAE and no pTMEnergy are emitted.
