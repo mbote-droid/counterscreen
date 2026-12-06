@@ -11,6 +11,9 @@ git log and `PREREGISTRATION.md` amendments.
 ## [Unreleased]
 
 ### Added
+- Day-1 sheet: cell 5 result (6 Dec). The saved PAE logits reproduce Boltz's PAE file and
+  ipTM, chain order confirmed, pTMEnergy obtainable. Two identical-input runs gave ipTM
+  0.786 and 0.603, noted as an early warning for the noise floor.
 - Kaggle cell 5 and `counterscreen.score.ptm_energy`: save Boltz's PAE logits through a
   wrapper (Boltz is not edited) and compute pTMEnergy from them, with checks against
   Boltz's own PAE and ipTM (DECISIONS.md D-8).
