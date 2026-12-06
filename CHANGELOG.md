@@ -11,6 +11,9 @@ git log and `PREREGISTRATION.md` amendments.
 ## [Unreleased]
 
 ### Added
+- Kaggle cell 5 and `counterscreen.score.ptm_energy`: save Boltz's PAE logits through a
+  wrapper (Boltz is not edited) and compute pTMEnergy from them, with checks against
+  Boltz's own PAE and ipTM (DECISIONS.md D-8).
 - Day-1 sheet: first measured Boltz prediction (179 residues, T4): about 22 s in the
   prediction step, 64 s wall clock, peak memory about 2.7 GB. Full PAE matrix is written;
   no ipSAE and no pTMEnergy are emitted.
