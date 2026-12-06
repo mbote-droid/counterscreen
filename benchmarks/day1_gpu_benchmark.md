@@ -66,11 +66,24 @@ specification from a secondary source and was never verified. Check whether it
 is a real separate package; if not, use ESMFold and amend `PROTOCOL.md` §6.
 Record which is the case: `TO RECORD`.
 
+## pTMEnergy
+
+RH3 (amendment A14) needs it. Boltz does not emit it, so cell 5 saves the PAE logits and `counterscreen.score.ptm_energy` computes it (DECISIONS.md D-8).
+
+| Check | Result |
+|---|---|
+| Logits shape (179, 179, 64) with chains in order | **Pass.** Chains: 169 tokens then 10 tokens. |
+| Expected error from logits equals Boltz's PAE file | **Pass.** Worst gap 0.00001 Å. |
+| ipTM recomputed from logits equals Boltz's ipTM | **Pass.** 0.6029 and 0.6029. |
+| pTMEnergy value on the plumbing input | -2.4921. One value on one run; meaningful only as a margin within one model. |
+
+RH3's remaining condition in A14 is unchanged: it runs only if error distributions are available for the pairs being scored.
+
 ## The check that decides the project
 
 | Check | Pass condition | Result |
 |---|---|---|
-| Interface confidence metric available | **ipSAE emitted directly**, or **a PAE matrix plus chain assignments** so ipSAE can be computed | **Boltz: pass in principle.** Full PAE matrix written. Chain order still to be read from the PDB. Protenix and ESMFold not yet run. |
+| Interface confidence metric available | **ipSAE emitted directly**, or **a PAE matrix plus chain assignments** so ipSAE can be computed | **Boltz: pass.** Full PAE matrix written; chain order read from the saved logits' chain ids. ipSAE is to be computed from the PAE matrix and the chain boundaries. Protenix and ESMFold not yet run. |
 
 **If neither holds for any model in the stack, `PROTOCOL.md` §7.1 has no
 input and the plan must change before Day 2.** Stop and report rather than
@@ -81,7 +94,7 @@ Record exactly what each model emits, not whether it "has confidence":
 | Model | Metrics emitted | PAE matrix available | Chain assignments available |
 |---|---|---|---|
 | Protenix | `TO RECORD` | `TO RECORD` | `TO RECORD` |
-| Boltz 2.2.1 | Measured 3 Dec on a 179-residue, two-chain input: `ptm`, `iptm`, `protein_iptm`, `chains_ptm`, `pair_chains_iptm`, `complex_plddt`, `complex_iplddt`, `complex_pde`, `complex_ipde`, `confidence_score`, plus per-residue pLDDT. **No ipSAE. No pTMEnergy.** | **Yes.** `pae_*.npz` is 179 × 179 for 179 residues (written with `--write_full_pae`); `pde_*.npz` likewise. | PDB written with both chains. Chain boundaries to confirm from the PDB: cell 4's chain check crashed on an unrelated file (fixed), so the order is not yet recorded. |
+| Boltz 2.2.1 | Measured 3 and 6 Dec on a 179-residue, two-chain input: `ptm`, `iptm`, `protein_iptm`, `chains_ptm`, `pair_chains_iptm`, `complex_plddt`, `complex_iplddt`, `complex_pde`, `complex_ipde`, `confidence_score`, plus per-residue pLDDT. **No ipSAE. No pTMEnergy.** The raw PAE logits are computed and discarded; cell 5 saves them without editing Boltz. | **Yes.** `pae_*.npz` is 179 × 179 for 179 residues (`--write_full_pae`). The saved logits are 179 × 179 × 64 and reproduce Boltz's PAE file (worst gap 0.00001 Å). | **Yes.** Tokens run in the order given: chain 0 for 169 tokens, then chain 1 for 10 tokens (cell 5, 6 Dec). |
 | ESMFold | `TO RECORD` | `TO RECORD` | `TO RECORD` |
 
 `counterscreen.fold.adapter.objective_has_an_input` applies this rule to an
@@ -127,6 +140,8 @@ own, and is the tolerance band for CI assertions on GPU stages
 | Metric | Mean | SD | n |
 |---|---|---|---|
 | `TO RECORD` | | | 5 |
+
+**Early warning, 6 Dec.** Two runs of the identical input (cell 4 on 3 Dec, cell 5 on 6 Dec; no seed fixed, no MSA) gave an ipTM of 0.786 and 0.603. That is one pair of runs on a plumbing input, so it is not the noise floor, but it is a large gap and a reason to fix and record seeds from now on and to measure the floor properly before any gate uses it.
 
 **Five is a floor, not a target.** More repeats are accepted and give a better
 estimate; fewer are refused.
