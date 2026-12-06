@@ -11,6 +11,8 @@ git log and `PREREGISTRATION.md` amendments.
 ## [Unreleased]
 
 ### Added
+- Kaggle cell 6: six seeded predictions of one input to measure the spread of each
+  confidence metric and to test whether a seed reproduces a result.
 - Day-1 sheet: cell 5 result (6 Dec). The saved PAE logits reproduce Boltz's PAE file and
   ipTM, chain order confirmed, pTMEnergy obtainable. Two identical-input runs gave ipTM
   0.786 and 0.603, noted as an early warning for the noise floor.
