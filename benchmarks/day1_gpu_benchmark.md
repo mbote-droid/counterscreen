@@ -139,7 +139,22 @@ own, and is the tolerance band for CI assertions on GPU stages
 
 | Metric | Mean | SD | n |
 |---|---|---|---|
-| `TO RECORD` | | | 5 |
+| `TO RECORD` (the registered floor, from the real control-panel constructs) | | | 5 |
+
+**First look, 10 Dec, plumbing input.** Cell 6, Boltz-2 2.2.1, one T4, KRAS G12D plus an arbitrary 10-residue peptide, no MSA, seeds 101 to 105. This shows the method works and gives a first idea of the spread. It is **not** the floor to register, because the input and the no-MSA setting are not the real ones.
+
+| Metric | Mean | SD | Min | Max | n |
+|---|---|---|---|---|---|
+| `iptm` | 0.5292 | 0.1113 | 0.3630 | 0.6731 | 5 |
+| `ptm` | 0.9404 | 0.0087 | 0.9286 | 0.9527 | 5 |
+| `complex_plddt` | 0.8928 | 0.0078 | 0.8823 | 0.9016 | 5 |
+| `complex_iplddt` | 0.8111 | 0.0182 | 0.7850 | 0.8304 | 5 |
+| `confidence_score` | 0.8201 | 0.0260 | 0.7826 | 0.8559 | 5 |
+| `ptm_energy` | -2.3785 | 0.1561 | -2.6079 | -2.1700 | 5 |
+
+- **A seed reproduces a result exactly.** Seed 101 run twice gave a gap of 0.000000 on every metric, including pTMEnergy (same machine, same Boltz version). Whether this holds across GPU types is not tested.
+- **Interface metrics are far noisier than whole-complex metrics.** ipTM and pTMEnergy move a lot between seeds; pTM and pLDDT hardly move. The earlier unseeded pair (0.786 and 0.603) fits inside this spread.
+- **Time:** 64 s per run on average with model loading included, about 22 s in the prediction step.
 
 **Early warning, 6 Dec.** Two runs of the identical input (cell 4 on 3 Dec, cell 5 on 6 Dec; no seed fixed, no MSA) gave an ipTM of 0.786 and 0.603. That is one pair of runs on a plumbing input, so it is not the noise floor, but it is a large gap and a reason to fix and record seeds from now on and to measure the floor properly before any gate uses it.
 

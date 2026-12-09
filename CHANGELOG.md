@@ -11,6 +11,9 @@ git log and `PREREGISTRATION.md` amendments.
 ## [Unreleased]
 
 ### Added
+- Day-1 sheet: first look at the noise floor (cell 6, 10 Dec). A seed reproduces exactly;
+  ipTM varies by SD 0.11 across seeds and pTMEnergy by SD 0.16, while pTM and pLDDT vary
+  by about 0.01. Plumbing input, not the floor to register.
 - Kaggle cell 6: six seeded predictions of one input to measure the spread of each
   confidence metric and to test whether a seed reproduces a result.
 - Day-1 sheet: cell 5 result (6 Dec). The saved PAE logits reproduce Boltz's PAE file and
