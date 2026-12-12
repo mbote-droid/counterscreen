@@ -11,6 +11,9 @@ git log and `PREREGISTRATION.md` amendments.
 ## [Unreleased]
 
 ### Added
+- Tests for the decisions each Kaggle cell makes (cells 0 to 6, outside calls stubbed), taking
+  cell coverage from 29% to 88%, and a CI check that every `cell*.py` appears in the coverage
+  report and reaches 80% on its own (`scripts/check_cell_coverage.py`, `make cov-cells`).
 - Day-1 sheet: first look at the noise floor (cell 6, 10 Dec). A seed reproduces exactly;
   ipTM varies by SD 0.11 across seeds and pTMEnergy by SD 0.16, while pTM and pLDDT vary
   by about 0.01. Plumbing input, not the floor to register.
