@@ -46,7 +46,7 @@ def test_the_fixture_is_the_189_residue_uniprot_record_with_glycine_12() -> None
 def test_each_cell_uses_uniprot_residues_1_to_169_with_only_g12d_changed(cell: str) -> None:
     reference = _uniprot()[:CONSTRUCT_LENGTH]
     expected = reference[: G12 - 1] + "D" + reference[G12:]
-    assert _load(cell).KRAS_G12D == expected
+    assert expected == _load(cell).KRAS_G12D
 
 
 def test_the_two_cells_that_carry_the_sequence_agree_with_each_other() -> None:
