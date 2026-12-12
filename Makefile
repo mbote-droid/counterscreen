@@ -18,7 +18,7 @@ UV ?= uv
 BASE ?= @{u}
 RUN := $(UV) run --frozen
 
-.PHONY: help setup lock lock-check fmt lint type arch test cov evidence image check clean
+.PHONY: help setup lock lock-check fmt lint type arch test cov cov-cells evidence image check clean
 
 help: ## List available targets.
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -54,6 +54,11 @@ cov: ## Run the suite with a coverage report.
 	$(RUN) pytest -m "not gpu and not network" \
 		--cov --cov-report=term-missing --cov-report=xml
 
+cov-cells: ## Every Kaggle cell must be tested to at least the per-file floor.
+	$(RUN) pytest tests/contract -q -m "not gpu and not network" \
+		--cov=scripts/kaggle --cov-report=json:coverage-cells.json --cov-report=
+	$(RUN) python scripts/check_cell_coverage.py coverage-cells.json
+
 evidence: ## CI's evidence job: committed measurements must not be rewritten.
 	$(RUN) python scripts/check_append_only.py $(BASE)
 
@@ -61,9 +66,9 @@ image: ## CI's image job: build the Dockerfile and smoke-test the entrypoint.
 	docker build -t counterscreen:local .
 	docker run --rm counterscreen:local version
 
-check: lock-check lint type arch test ## CI's lint/type/architecture/test job.
+check: lock-check lint type arch test cov-cells ## CI's lint/type/architecture/test job.
 
 clean: ## Remove caches and build artefacts. Never touches results.
 	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage coverage.xml \
-		htmlcov dist build
+		htmlcov dist build coverage-cells.json
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +
