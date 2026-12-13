@@ -17,6 +17,7 @@ valid Python and nothing caught it (`BUILD_JOURNAL.md` ISSUE-029).
 | 4 | `cell4_smoke_prediction.py` | **on** | One real Boltz prediction: seconds, peak GPU memory, whether the PAE file and chain order are written, and whether pTMEnergy exists. Plumbing input, not a result |
 | 5 | `cell5_ptmenergy.py` | **on** | Runs Boltz through a small wrapper that also saves the PAE logits, then checks them against Boltz's own PAE and ipTM and prints pTMEnergy. DECISIONS.md D-8 |
 | 6 | `cell6_noise_floor.py` | **on** | Folds one input six times (five seeds, then the first seed again): the spread of each metric, and whether a seed reproduces. Needs cell 5 run first in the same session |
+| 7 | `cell7_ipsae_check.py` | either | Computes ipSAE for every saved prediction two ways, ours and the author's `ipsae.py` (downloaded; needs internet), and prints both. Needs cells 4 to 6 run first in the same session. No GPU used |
 
 Cells 0–2 need no GPU, and a GPU session spends the 30 h/week quota at
 wall-clock rate whether or not the GPU is touched. **When the run will go on to
