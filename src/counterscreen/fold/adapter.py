@@ -35,6 +35,8 @@ from numpy.typing import NDArray
 
 from counterscreen.core.design import Design, Gate
 
+_MATRIX_DIMS = 2
+
 
 class FoldError(RuntimeError):
     """Raised when a fold cannot be run as specified."""
@@ -85,6 +87,8 @@ class FoldResult:
     chain_ids: tuple[str, ...]
     wall_time_s: float
     has_pae_matrix: bool = False
+    pae: NDArray[np.float64] | None = None
+    residue_chain_ids: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         """Refuse a result that cannot be traced or trusted."""
@@ -98,6 +102,23 @@ class FoldResult:
                 raise FoldError(msg)
         if self.wall_time_s < 0:
             msg = f"wall time cannot be negative, got {self.wall_time_s}"
+            raise FoldError(msg)
+        if self.pae is not None:
+            side = self.pae.shape[0]
+            if self.pae.ndim != _MATRIX_DIMS or self.pae.shape != (side, side):
+                msg = f"pae must be a square matrix, got shape {self.pae.shape}"
+                raise FoldError(msg)
+            if len(self.residue_chain_ids) != side:
+                msg = (
+                    f"pae has {side} rows but residue_chain_ids has "
+                    f"{len(self.residue_chain_ids)} entries; ipSAE needs one chain per row"
+                )
+                raise FoldError(msg)
+            if not self.has_pae_matrix:
+                msg = "a result that carries a pae matrix must set has_pae_matrix"
+                raise FoldError(msg)
+        elif self.has_pae_matrix:
+            msg = "has_pae_matrix is set but no pae matrix is attached"
             raise FoldError(msg)
         names = [metric for metric, _ in self.confidence]
         if len(set(names)) != len(names):
