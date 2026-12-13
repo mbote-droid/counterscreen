@@ -46,6 +46,9 @@ git log and `PREREGISTRATION.md` amendments.
   (`BUILD_JOURNAL.md` ISSUE-013).
 
 ### Fixed
+- The KRAS sequence in cells 4 and 5 was typed from memory and differed from UniProt at six
+  residues besides G12D. It now comes from UniProt P01116 and `test_plumbing_input.py`
+  checks it. Earlier Day-1 numbers used the old sequence and are flagged for a re-run.
 - Cell 4 crashed when listing arrays in an unrelated output file; it now reads only
   the prediction files.
 - Kaggle cell 3 no longer treats a present but unrunnable Boltz environment as a

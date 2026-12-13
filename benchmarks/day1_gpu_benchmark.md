@@ -141,6 +141,8 @@ own, and is the tolerance band for CI assertions on GPU stages
 |---|---|---|---|
 | `TO RECORD` (the registered floor, from the real control-panel constructs) | | | 5 |
 
+**Correction, 12 Dec.** The KRAS sequence in cells 4 to 6 had been typed from memory and differed from UniProt at six residues besides the intended G12D (151, 153, 165 to 168). It is now taken from UniProt and checked by a test. Every number from cells 4, 5 and 6 on this sheet was produced with the old sequence. They still show the pipeline works and that interface metrics are noisy, but they should be re-run with the corrected sequence before anyone quotes them.
+
 **First look, 10 Dec, plumbing input.** Cell 6, Boltz-2 2.2.1, one T4, KRAS G12D plus an arbitrary 10-residue peptide, no MSA, seeds 101 to 105. This shows the method works and gives a first idea of the spread. It is **not** the floor to register, because the input and the no-MSA setting are not the real ones.
 
 | Metric | Mean | SD | Min | Max | n |
