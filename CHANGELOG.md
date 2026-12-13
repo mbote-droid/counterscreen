@@ -11,6 +11,7 @@ git log and `PREREGISTRATION.md` amendments.
 ## [Unreleased]
 
 ### Added
+- Kaggle cell 7: runs our ipSAE and the author's `ipsae.py` (downloaded, unchanged) on every PAE file saved by cells 4 to 6 and prints both with a verdict per prediction (agree within 0.0001, swapped direction, or differ). The parser for the script's output table is written from memory of its format and reads columns by header name; if it finds no table it prints the raw output.
 - Day-1 sheet: cells 4 to 6 re-run on 13 Dec with the corrected KRAS sequence. All cell 5 checks pass; seeds reproduce exactly; ipTM ranged 0.48 to 0.87 across five seeds. The 10 Dec block is kept as history.
 - `counterscreen.fold.boltz.BoltzAdapter`: Boltz-2 behind the common `fold()` interface. Builds
   the YAML (target chains, then the binder last, no MSA), runs `boltz predict` with a fixed seed
