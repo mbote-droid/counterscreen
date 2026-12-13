@@ -11,6 +11,11 @@ git log and `PREREGISTRATION.md` amendments.
 ## [Unreleased]
 
 ### Added
+- `counterscreen.score.ipsae`: ipSAE from a PAE matrix and chain ids (per-residue d0 from the
+  number of partners under the PAE cutoff, mean over those partners, maximum over residues;
+  both directions and their maximum). Tested against a loop version of the definition and
+  hand-worked cases. Written from the author's reference script as read through a fetch tool,
+  not from the script text, and not yet compared with its output on a real prediction.
 - Tests for the decisions each Kaggle cell makes (cells 0 to 6, outside calls stubbed), taking
   cell coverage from 29% to 88%, and a CI check that every `cell*.py` appears in the coverage
   report and reaches 80% on its own (`scripts/check_cell_coverage.py`, `make cov-cells`).
