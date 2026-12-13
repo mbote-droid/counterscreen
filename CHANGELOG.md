@@ -11,6 +11,13 @@ git log and `PREREGISTRATION.md` amendments.
 ## [Unreleased]
 
 ### Added
+- `counterscreen.fold.boltz.BoltzAdapter`: Boltz-2 behind the common `fold()` interface. Builds
+  the YAML (target chains, then the binder last, no MSA), runs `boltz predict` with a fixed seed
+  and `--write_full_pae`, and returns a `FoldResult` with the scores, the PAE matrix, one chain
+  label per matrix row, the coordinates and the weights hash. `FoldResult` gained optional `pae`
+  and `residue_chain_ids` (checked for consistency) so ipSAE can be computed from a result.
+  Tested with a stand-in for the Boltz process; not yet run against real Boltz output, and file
+  names under `predictions/` are those seen in the Day-1 runs.
 - `counterscreen.score.ipsae`: ipSAE from a PAE matrix and chain ids (per-residue d0 from the
   number of partners under the PAE cutoff, mean over those partners, maximum over residues;
   both directions and their maximum). Tested against a loop version of the definition and
