@@ -56,6 +56,7 @@ git log and `PREREGISTRATION.md` amendments.
   datasets in its sources table.
 
 ### Changed
+- `SETUP.md` and the Day-1 sheet: ESMFold2 is a real release (MIT, single-sequence Fast variant, complexes supported, source computes a PAE matrix and logits). The earlier "may not exist" note is replaced. Not yet run, so T4 fit and PAE orientation are open.
 - `boltz` added to the mypy missing-imports list, because it is installed only
   in the notebook environment and never in the project's own environment.
 - Kaggle cell 2 installs Boltz in an isolated Python 3.12 environment instead

@@ -126,7 +126,7 @@ Record every control sequence in `campaigns/kras-g12d-pmhc/controls/PROVENANCE.m
 | Foldseek (gate G9) | `github.com/steineggerlab/foldseek` | high |
 | binder-prescreen | `github.com/adaptyvbio/binder-prescreen` | high — need v0.5 or later |
 
-> **`ESMFold2` may not exist as a distinct release.** The name entered this specification from an Anthropic publication and was never verified. **Check whether it is a real separate package. If not, use ESMFold and amend §6 of `PROTOCOL.md`.** Report which is the case.
+> **`ESMFold2` is a real release (checked 13 Dec 2026).** Biohub publishes it at `github.com/Biohub/esm` (code and weights under MIT, with a third-party notice file) and on Hugging Face as `biohub/ESMFold2` and `biohub/ESMFold2-Fast`. The Fast variant is single-sequence (no MSA). It folds multi-chain complexes. Its source (checked at commit `0e49787`, 4 Dec 2026) computes a full PAE matrix (`pae`, expected error 0 to 32 angstroms from 64 bins, per token) and the PAE logits, exposed through an `include_pae` option and a per-token `chain_id` on the result, so the §5 pass condition looks satisfiable. **Not yet confirmed by running it:** the PAE orientation (which index is the aligned residue), that the logits reach the public API, and whether the model fits a T4 (the README says it is built on the 6B-parameter ESMC encoder, and its GPU extras use flash-attention kernels aimed at newer GPUs). Run one prediction before relying on it.
 
 ### 4.2 Databases for supplementary single-residue controls and the §12.2 evaluation set
 
@@ -207,7 +207,7 @@ Any verdict other than `pass` removes the design; promote the next cluster repre
 | Geometry validator for G0 | MolProbity, or assemble from Biotite / MDAnalysis plus reference distributions. Chain-break and chirality checks are pure geometry and can be written directly in under an hour | `DESIGN.md` |
 | Interface energetics | PyRosetta, or the open fallback: FreeSASA, Biotite, MDAnalysis, OpenMM, PRODIGY | `METHODS.md` §5 |
 | Co-folding model | Protenix primary, Boltz fallback — decided by install success and throughput | `benchmarks/` |
-| ESMFold versus ESMFold2 | Whichever actually exists | `PROTOCOL.md` §6 amendment |
+| ESMFold versus ESMFold2 | ESMFold2 exists (see §4.1 note); confirm it runs on the T4 before relying on it | `PROTOCOL.md` §6 |
 
 ---
 
