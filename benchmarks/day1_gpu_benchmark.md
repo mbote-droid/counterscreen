@@ -105,7 +105,7 @@ rather than by recollection.
 
 | Measurement | Seconds | Notes |
 |---|---|---|
-| Co-folding, truncated construct (~190 residues) | 64 wall clock, about 22 in the prediction step | Boltz-2, one T4, no MSA, one sample; 179 residues. Peak GPU memory about 2.7 GB (sampled every 2 s). The wall clock includes model loading. Plumbing input, not the real construct. |
+| Co-folding, truncated construct (~190 residues) | 69 to 72 wall clock (13 Dec re-run), about 24 in the prediction step | Boltz-2, one T4, no MSA, one sample; 179 residues. Peak GPU memory about 2.7 GB (sampled every 2 s). The wall clock includes model loading. Plumbing input, not the real construct. (10 Dec, old sequence: 64 and about 22.) |
 | Co-folding, full complex (~390 residues) | `TO RECORD` | finalists only |
 | RFdiffusion, one backbone | `TO RECORD` | |
 | ESMFold, one monomer | `TO RECORD` | |
@@ -141,7 +141,25 @@ own, and is the tolerance band for CI assertions on GPU stages
 |---|---|---|---|
 | `TO RECORD` (the registered floor, from the real control-panel constructs) | | | 5 |
 
-**Correction, 12 Dec.** The KRAS sequence in cells 4 to 6 had been typed from memory and differed from UniProt at six residues besides the intended G12D (151, 153, 165 to 168). It is now taken from UniProt and checked by a test. Every number from cells 4, 5 and 6 on this sheet was produced with the old sequence. They still show the pipeline works and that interface metrics are noisy, but they should be re-run with the corrected sequence before anyone quotes them.
+**Correction, 12 Dec.** The KRAS sequence in cells 4 to 6 had been typed from memory and differed from UniProt at six residues besides the intended G12D (151, 153, 165 to 168). It is now taken from UniProt and checked by a test. Every number in the "First look, 10 Dec" block below was produced with the old sequence and is kept only as history. The re-run on 13 Dec, with the corrected sequence, follows.
+
+**Re-run, 13 Dec, corrected sequence, plumbing input.** Cells 4, 5 and 6, Boltz-2 2.2.1, one T4 (run from a phone; the outputs were copied as text), KRAS G12D (UniProt P01116 residues 1 to 169) plus the same arbitrary 10-residue peptide, no MSA, seeds 101 to 105. Still a plumbing input, **not** the floor to register.
+
+| Metric | Mean | SD | Min | Max | n |
+|---|---|---|---|---|---|
+| `iptm` | 0.7254 | 0.1535 | 0.4844 | 0.8723 | 5 |
+| `ptm` | 0.9541 | 0.0144 | 0.9329 | 0.9719 | 5 |
+| `complex_plddt` | 0.8758 | 0.0142 | 0.8614 | 0.8994 | 5 |
+| `complex_iplddt` | 0.7703 | 0.0301 | 0.7498 | 0.8186 | 5 |
+| `confidence_score` | 0.8458 | 0.0248 | 0.8164 | 0.8739 | 5 |
+| `ptm_energy` | -2.7780 | 0.3859 | -3.2428 | -2.2807 | 5 |
+
+- **A seed reproduces a result exactly, again.** Seed 101 run twice gave a gap of 0.000000 on every metric, pTMEnergy included.
+- **The pattern held with the corrected sequence:** ipTM and pTMEnergy move a lot between seeds; pTM and pLDDT move little. ipTM ranged from 0.48 to 0.87 on an unchanged input.
+- **The size of the spread changed with the sequence** (ipTM SD 0.11 before, 0.15 now; pTMEnergy SD 0.16 before, 0.39 now). With five seeds an SD is itself imprecise, so this does not show that the floor depends on the construct, but it is a reason not to carry a floor from one construct to another.
+- **Cells 4 and 5 (unseeded):** cell 4 gave ipTM 0.7934 and cell 5 gave 0.6264 on the same input, a second example of run-to-run variation without a fixed seed. Cell 5's checks all passed: logits shape (179, 179, 64); expected PAE from the logits matches Boltz's PAE file (worst gap 0.00001 Å); ipTM from the logits equals Boltz's (0.6264); pTMEnergy -2.5537; chains in token order (0, 169 residues) then (1, 10 residues).
+- **Cell 4 outputs confirmed:** `confidence_smoke_model_0.json`, `pae_smoke_model_0.npz` (key `pae`, 179 by 179), `smoke_model_0.pdb` (chain A 169, chain B 10) under `predictions/smoke/`. These are the names `counterscreen.fold.boltz` reads.
+- **Time:** 69 s wall clock for the timed run, peak GPU memory about 2725 MiB; cell 6 runs took 71 to 72 s each with model loading.
 
 **First look, 10 Dec, plumbing input.** Cell 6, Boltz-2 2.2.1, one T4, KRAS G12D plus an arbitrary 10-residue peptide, no MSA, seeds 101 to 105. This shows the method works and gives a first idea of the spread. It is **not** the floor to register, because the input and the no-MSA setting are not the real ones.
 
