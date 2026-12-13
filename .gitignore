@@ -18,6 +18,7 @@ venv/
 .hypothesis/
 .coverage
 coverage.xml
+coverage-cells.json
 htmlcov/
 
 # Scratch and run outputs. Nothing here is evidence.

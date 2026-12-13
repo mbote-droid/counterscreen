@@ -48,6 +48,12 @@ jobs:
           uv run pytest -m "not gpu and not network" \
             --cov --cov-report=term-missing --cov-report=xml
 
+      - name: Every Kaggle cell is tested to the per-file floor
+        run: |
+          uv run pytest tests/contract -q -m "not gpu and not network" \
+            --cov=scripts/kaggle --cov-report=json:coverage-cells.json --cov-report=
+          uv run python scripts/check_cell_coverage.py coverage-cells.json
+
       - name: Upload coverage
         if: always()
         uses: actions/upload-artifact@v7
