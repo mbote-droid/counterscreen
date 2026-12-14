@@ -1,4 +1,4 @@
-"""The Day-1 notebook cells are real Python, checkable like everything else.
+"""The notebook cells are real Python, checkable like everything else.
 
 They were first written as `CELL_n = r\"\"\"...\"\"\"` string constants inside a
 module. That made them uncopyable -- pasting a cell into Kaggle assigned a

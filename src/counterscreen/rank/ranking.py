@@ -32,7 +32,7 @@ demonstrates rather than hides.
 `PROTOCOL.md` section 7.1 and `DESIGN.md` section 4 define pooled SD per design,
 across that design's seeds; `PROTOCOL.md` section 10 and `PREREGISTRATION.md`
 section 5 describe a campaign-level noise floor measured once from five
-identical Day-1 runs. Amendment A9 settles it on the campaign floor, because a
+identical runs. Amendment A9 settles it on the campaign floor, because a
 per-design SD makes the comparison asymmetric -- A inside B's tolerance while B
 sits outside A's -- and a grouping that depends on which design is read first
 is not a reproducible rank. These functions therefore take a

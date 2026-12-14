@@ -372,7 +372,7 @@ visible step rather than a hidden one.
 `read_pdb` on every argument. The project holds its sources as mmCIF and its
 prepared targets as PDB, so mixing them in one invocation is the natural thing
 for an operator to try, and the error names neither the file format nor the
-script. On Day 1 that is time spent on the wrong question.
+script. Early in a build that is time spent on the wrong question.
 **Fix.** A reader table keyed by extension, and a `SystemExit` naming what is
 accepted. Running the gate over all ten structures in one command is what
 found F-21, so the fix paid for itself immediately.
@@ -403,7 +403,7 @@ atom may belong to two patches, and the differential test against `biotite`.
 
 ### ISSUE-027 · The install cell hid its own progress for 79 minutes · 5 Nov
 
-**Symptom.** Cell 2 of the Day-1 notebook ran for 1 h 19 m with no output.
+**Symptom.** Cell 2 of the notebook ran for 1 h 19 m with no output.
 The session panel read CPU 0.00%, GPU memory 0 bytes, RAM 678 MiB, disk
 2.5 GiB, and the page reported "Failed to save draft".
 **Diagnosis.** Two things, and only one of them is Kaggle's. The cell was

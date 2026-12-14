@@ -16,7 +16,7 @@ It does not choose targets, does not compute ipSAE (that is
 :mod:`counterscreen.score.ipsae`) and does not write pTMEnergy's logits (that
 needs the wrapper in `scripts/kaggle/cell5_ptmenergy.py`, DECISIONS.md D-8).
 No MSA is used: every chain is written with ``msa: empty``, the setting the
-Day-1 runs used. Whether that is right for the real study is a separate
+the earlier runs used. Whether that is right for the real study is a separate
 decision.
 
 The process is run through an injected ``runner`` so the tests never need Boltz

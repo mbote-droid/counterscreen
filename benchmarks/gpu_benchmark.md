@@ -1,16 +1,16 @@
-# Day-1 GPU benchmark
+# GPU benchmark
 
-**Status: not yet run.** Every compute decision in this project derives from
+**Status: partly measured.** Every compute decision in this project derives from
 this file. `PROTOCOL.md` §10 is explicit that the earlier budget was wrong
 because it was estimated: it assumed ~32 s per co-folding prediction where
 60–120 s is realistic for a ~240-residue complex on a T4, turning an 8-hour
-stage into 15–30 hours. **Do not plan from estimates.**
+stage into 15–30 hours. Budgets derive from measurements, not estimates.
 
-Fill each row with the measured value and a pass or fail. A blank row is not a
+Each row holds the measured value and a pass or fail. A blank row is not a
 pass.
 
-**Run the cells in `scripts/kaggle/`**, one file per cell, pasted whole, and run the install and import
-cells with the **accelerator off**: neither needs a GPU, and a GPU session
+The measurements come from the cells in `scripts/kaggle/`, one file per cell, pasted whole. The install and import
+cells run with the **accelerator off**: neither needs a GPU, and a GPU session
 spends the 30 h/week quota at wall-clock rate whether or not the GPU is
 touched. `BUILD_JOURNAL.md` ISSUE-027 records why those cells stream their
 output instead of piping it.
@@ -47,7 +47,7 @@ digest is recorded at run time into the provenance manifest instead.
 
 ## Install verification
 
-A failure here is a result, not an obstacle to work around. Record the fallback
+A failure here is a result, not an obstacle to work around. The fallback is recorded
 taken.
 
 | Check | Pass condition | Result |
@@ -61,10 +61,10 @@ taken.
 | Foldseek installs, PDB database downloads | TM-score returned against a known structure | `TO RECORD` |
 | `binder-prescreen` installs | `--skip-prior-art` runs clean on a test FASTA | `TO RECORD` |
 
-**`ESMFold2` may not exist as a distinct release.** The name entered this
-specification from a secondary source and was never verified. Check whether it
-is a real separate package; if not, use ESMFold and amend `PROTOCOL.md` §6.
-Record which is the case: `TO RECORD`.
+**`ESMFold2` exists as a distinct release** (Biohub/esm repository, commit
+0e49787, 4 December 2026; MIT licence for code and weights). Verified from the
+source only. It has not been run, so its PAE output, access to PAE logits and
+T4 memory fit are unrecorded.
 
 ## pTMEnergy
 
@@ -86,10 +86,10 @@ RH3's remaining condition in A14 is unchanged: it runs only if error distributio
 | Interface confidence metric available | **ipSAE emitted directly**, or **a PAE matrix plus chain assignments** so ipSAE can be computed | **Boltz: pass.** Full PAE matrix written; chain order read from the saved logits' chain ids. ipSAE is to be computed from the PAE matrix and the chain boundaries. Protenix and ESMFold not yet run. |
 
 **If neither holds for any model in the stack, `PROTOCOL.md` §7.1 has no
-input and the plan must change before Day 2.** Stop and report rather than
-substituting a metric that was not registered.
+input and the plan must change.** A metric that was not registered is not
+substituted.
 
-Record exactly what each model emits, not whether it "has confidence":
+Each model's emitted outputs are listed individually, not as whether it "has confidence":
 
 | Model | Metrics emitted | PAE matrix available | Chain assignments available |
 |---|---|---|---|
@@ -131,8 +131,8 @@ counter-screen.**
 
 ## Noise floor
 
-Run the **same input five times** and record the spread of every confidence
-metric. That spread is the **campaign noise floor**: it sets G4's denominator
+The **same input is run five times** and the spread of every confidence
+metric recorded. That spread is the **campaign noise floor**: it sets G4's denominator
 together with each design's own seed SD, sets the ranking tie tolerance on its
 own, and is the tolerance band for CI assertions on GPU stages
 (`PREREGISTRATION.md` §5, amendments A6 and A9).
@@ -188,7 +188,7 @@ How the recorded number is used, per amendment A9:
 | G4 denominator | `max(this SD, the design's own pooled seed SD)` |
 | Ranking tie tolerance | `0.5 × this SD`, alone |
 
-Record it as a `counterscreen.core.noise.NoiseFloor`, which requires the metric
+It is stored as a `counterscreen.core.noise.NoiseFloor`, which requires the metric
 name, the SD, the repeat count and a source pointing back at this sheet. There
 are no defaults: a gate cannot run against a floor nobody measured, and an SD
 of zero is refused as a failed measurement rather than taken as a perfectly

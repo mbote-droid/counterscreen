@@ -297,7 +297,7 @@ The rung used is reported in every output, and descending is itself a result.
 `pooled SD` **twice** and the definitions are not equivalent. `PROTOCOL.md`
 §7.1 and `DESIGN.md` §4 define it per design, across that design's seeds.
 `PROTOCOL.md` §10 and `PREREGISTRATION.md` §5 describe a campaign-level noise
-floor measured once from five identical Day-1 runs. The same symbol sets
+floor measured once from five identical runs. The same symbol sets
 **G4's denominator** and **the ranking tie tolerance**, and the two readings
 give different gate verdicts and different rankings.
 

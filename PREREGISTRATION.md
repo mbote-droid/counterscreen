@@ -97,7 +97,7 @@ Selection procedure, fixed in advance:
 
 ## 5. Noise floor
 
-Measured on Day 1 by running identical input **5 times** and recording the spread of each confidence metric. That measured spread defines the `pooled SD` used in G4.
+Measured by running identical input **5 times** and recording the spread of each confidence metric. That measured spread defines the `pooled SD` used in G4.
 
 The repeat count is registered here rather than left open because the `2 × pooled SD` rule of G4, and therefore §2's pass condition, is measured against it: a repeat count chosen after seeing how noisy the metric turned out would set the noise floor to suit the result. Five is not a new decision — it is what `PROTOCOL.md` §10 and `DESIGN.md` §5 already specify for the same measurement.
 
@@ -246,7 +246,7 @@ they follow from the amendments above:
 | `README.md` | Licence resolved: MIT for code, CC-BY-4.0 for documentation |
 | `PROTOCOL.md` §7.1, §8 | G4's denominator named explicitly, per A9 |
 | `DESIGN.md` §4 | Implementation note separates *which* SD is measured from *what G4 divides by*, per A9 |
-| `benchmarks/day1_gpu_benchmark.md` | Noise-floor section now states how the recorded SD is used, replacing the unresolved-ambiguity note |
+| `benchmarks/gpu_benchmark.md` | Noise-floor section now states how the recorded SD is used, replacing the unresolved-ambiguity note |
 | `DESIGN.md` §8b | Cascade diagram leads with G8 and names why G6 follows co-folding, per A10 |
 | `METHODS.md` §8.7 | Funnel table reordered to the pipeline order; it had also listed G5 after G4, which no ordering ever used |
 

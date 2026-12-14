@@ -3,7 +3,7 @@
 `DESIGN.md` section 3 fixes the shape -- ``fold(sequence, target, seed, model)
 -> FoldResult`` carrying coordinates, a per-metric confidence dict, wall time,
 model id and weights checksum -- and gives the reason: the model stack is not
-settled, and the Day-1 benchmark may force a substitution. Nothing downstream
+settled, and the GPU benchmark may force a substitution. Nothing downstream
 should have to change when it does.
 
 **No candidate is folded until G0 has passed it.** `DESIGN.md` section 8b

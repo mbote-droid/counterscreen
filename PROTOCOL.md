@@ -2,9 +2,9 @@
 
 **Project:** Specificity-first protein binder design and evaluation
 **Author:** Dr. Samuel Mbote · GitHub `mbote-droid`
-**Version:** 0.5 — supersedes all earlier versions. Discard any file labelled v0.1 through v0.4.
+**Version:** 0.5 — supersedes versions v0.1 through v0.4.
 **Written:** 1 November 2026 · last revised 2 November 2026
-**Campaign 1 deadline:** 8 November 2026, 23:59 AoE
+**Original challenge deadline (closed):** 8 November 2026, 23:59 AoE. The project continues as an independent study.
 
 > The scientific specification for this project: what is built, and why each
 > choice is defensible. Section 14 (Non-Goals) is binding on scope.
@@ -18,7 +18,7 @@
 
 Two deliverables from one body of work:
 
-1. **A design campaign** — competitive entries into open protein-binder competitions offering free wet-lab validation, producing experimentally measured results on the author's own designs, published openly.
+1. **A design campaign** — protein-binder designs against the target, with any experimentally measured results published openly.
 2. **An evaluation study** — a pre-registered, calibrated assessment of whether in-silico filters can resolve single-residue binding specificity.
 
 **The second is the more valuable deliverable and must not be treated as a byproduct.**
@@ -58,7 +58,7 @@ validation is the venue rather than the purpose.
 
 > No published work has calibrated whether co-folding specificity margins can resolve single-residue pMHC discrimination, nor tested a three-way counter-screen objective against experimental measurement on the 10-mer KRAS G12D / HLA-A\*11:01 target.
 
-That claim is narrow, checkable and defensible. Do not inflate it.
+That claim is narrow, checkable and defensible.
 
 ---
 
@@ -108,14 +108,14 @@ Two facts that constrain everything:
 2. **7OW4 has no density at positions 5 and 6.** In the receptor-free state the residue carrying the entire discrimination signal is disordered.
 
 Consequences:
-- You design against a **receptor-stabilised conformation that may not exist until your binder arrives.** The binder must pay the entropic cost of ordering that loop. State this assumption explicitly.
+- The design targets a **receptor-stabilised conformation that may not exist until your binder arrives.** The binder must pay the entropic cost of ordering that loop. This is an explicit assumption.
 - Wild type has **glycine** there — no side chain, wider Ramachandran range, so the wild-type peptide middle is *more* flexible. Exploitable as an entropic discrimination mechanism.
 
 ### 3.4 Epitope
 
 The peptide and the groove immediately around it — the surface a TCR reads. The rest is identical across all targets.
 
-**Off limits:** target His and Avi tags; your design's C-terminal Twin-Strep capture tag. Binding to a tag does not count.
+**Off limits:** target His and Avi tags; the design's C-terminal Twin-Strep capture tag. Binding to a tag does not count.
 
 ### 3.5 Ranking (lexicographic, not weighted)
 
@@ -129,7 +129,7 @@ Winner must clear all three, ties settled in that order. Each step also awards a
 
 > **Central strategic fact.** A micromolar binder that discriminates beats a nanomolar binder that does not. Nearly every default pipeline ranks on confidence or predicted affinity against the target alone — optimising criterion 3 while criteria 1 and 2 decide the outcome. **Our objective optimises the specificity margin and treats affinity as a constraint.**
 
-### 3.6 Submission
+### 3.6 Original challenge submission rules (challenge closed)
 
 | Item | Value |
 |---|---|
@@ -139,13 +139,13 @@ Winner must clear all three, ties settled in that order. Each step also awards a
 | Type | De novo only |
 | Deadline | 8 Nov 2026, 23:59 AoE |
 
-**Track 3** (open, self-supported). No Claude or Modal credits — that window closed 24 Sep. Designs are considered for testing **without guaranteed allocation**.
+**Track 3** (open, self-supported) had no Claude or Modal credits (that window closed 24 Sep). Designs were considered for testing **without guaranteed allocation**.
 
 **Selection:** a Claude-based workflow builds a scoring rubric before reading submissions. Inputs are ranked sequences **plus any metrics, structures and method descriptions the participant chooses to share.** Does not rely on a single in-silico metric.
 
-> **The methods document is a scored input.** The challenge page states: tell us which surface you target and link your evidence; if you don't, we take it from a predicted complex. Most entrants submit sequences and a paragraph. Submit a campaign report.
+> **The methods document was a scored input in the original challenge.** The challenge page asked entrants to state which surface they target and link their evidence, and otherwise took it from a predicted complex. The project documents the target surface and its evidence in a campaign report.
 
-**The 20-design cap means compute is not the bottleneck.** A funded lab submits the same twenty. This challenge is unusually winnable from a free tier.
+The 20-design cap keeps compute from being the bottleneck: the same number of designs is evaluated regardless of compute budget.
 
 ---
 
@@ -169,7 +169,7 @@ M3 is where the hits probably are, on the evidence of `FINDINGS.md` F-6: the sub
 
 **Purpose:** determine whether the chosen metrics can resolve a single-residue epitope change at all. If they cannot, the neural arm is blind and the pipeline must fall back to physics.
 
-### 5.0 Obtain the control sequences — blocking task, Day 1
+### 5.0 Control sequences (blocking prerequisite)
 
 **Stage −1 cannot run without these. Do this before the GPU benchmark.**
 
@@ -178,7 +178,7 @@ M3 is where the hits probably are, on the evidence of `FINDINGS.md` F-6: the sub
 3. Build the negative panel: binders or TCRs specific for unrelated pMHC complexes, plus scrambled sequences of the positives.
 4. Record provenance for every control sequence — source database, accession, publication — in `campaigns/kras-g12d-pmhc/controls/PROVENANCE.md`.
 
-**Do not proceed to §5.1 with fewer than 5 positive controls.** Below that the panel cannot distinguish a working metric from luck, and the go/no-go decision is not meaningful.
+§5.1 requires at least 5 positive controls. Below that the panel cannot distinguish a working metric from luck, and the go/no-go decision is not meaningful.
 
 ### 5.1 Controls (hardened from v0.2 — a single TCR is underpowered)
 
@@ -190,12 +190,12 @@ M3 is where the hits probably are, on the evidence of `FINDINGS.md` F-6: the sub
 
 ### 5.2 Protocol rules — all mandatory
 
-1. **Do not feed the crystal pose in as the initial guess.** Initial-guess methods are seeded with the design model; seeding controls with the crystal pose leaks the answer and makes calibration meaningless. **Controls must run exactly as designs will run.**
+1. **The crystal pose is not used as the initial guess.** Initial-guess methods are seeded with the design model; seeding controls with the crystal pose leaks the answer and makes calibration meaningless. **Controls run exactly as designs will run.**
 2. **Write the numeric pass/fail rule before running.** Commit it to `PREREGISTRATION.md` first.
 3. **Check training-data contamination.** 7OW4/5/6 are from Poole et al. 2022 [R12]. Past AlphaFold2's 2018 PDB cutoff, but plausibly inside the training sets of Protenix, Boltz and other recent models. Record each model's stated cutoff. If a structure is in-distribution for a model, that model's control result is optimistically biased and must be reported as such.
 4. **Validate the fallback too.** If the physics arm becomes primary, it needs its own control panel result. An unvalidated fallback is not a fallback.
 5. **Calibrate G3 empirically** — measure the peptide-contact fraction achieved by the real TCR and the Liu binders, and use that distribution as the threshold reference rather than a guessed number.
-6. **Calibrate the confidence cutoff empirically** — see §7.1. Do not import a literature threshold.
+6. **The confidence cutoff is calibrated empirically** (§7.1); no literature threshold is imported.
 
 ### 5.3 Outcomes
 
@@ -240,7 +240,7 @@ Tiered and complementary, not a large ensemble average.
 
 > **Treat the ensemble as a testable question, not an assumption.** On the Stage −1 control panel, measure whether the ensemble beats the single best model. Given [R14] it may not. Either result is reportable.
 
-**Install feasibility on Kaggle for Protenix v2 and Boltz-2 is unverified. Benchmark both on Day 1** before committing (see §10).
+**Install feasibility on Kaggle for Protenix v2 and Boltz-2 is unverified. Both are benchmarked** before committing (see §10).
 
 ---
 
@@ -317,7 +317,7 @@ Computed values that fall far outside these ranges indicate an error upstream ra
 | Buried unsatisfied polar atoms | As near zero as possible; each is a real energetic penalty |
 | Rosetta total score, normalised | −2 to −3 REU per residue for well-packed designs, energy-function dependent |
 
-Use these to catch mistakes, not to filter. Report where your designs sit relative to them.
+These serve to catch mistakes, not to filter. The position of the designs relative to them is reported.
 
 Targeted surface must exclude all tag regions.
 
@@ -350,9 +350,9 @@ Full complex ≈ 390 residues (281 + 99 + 10). The **α1/α2 platform plus pepti
 
 **No paid tier.** Kaggle primary (30 GPU-h/week, P100 or dual T4). Colab free as spillover. Checkpoint every stage; assume sessions drop.
 
-> **The v0.2 budget was wrong.** It assumed ~900 co-folding predictions in 8 hours, implying ~32 s each. Realistic for a ~240-residue complex on a T4 is 60–120 s, making that stage 15–30 hours. **Do not plan from estimates. Benchmark on Day 1 and derive the budget.**
+> **The v0.2 budget was wrong.** It assumed ~900 co-folding predictions in 8 hours, implying ~32 s each. Realistic for a ~240-residue complex on a T4 is 60–120 s, making that stage 15–30 hours. **Budgets are derived from benchmark measurements, not estimates.**
 
-### Day-1 benchmark (mandatory before Stage 1)
+### GPU benchmark (required before Stage 1)
 
 Measure and record, on the actual Kaggle GPU:
 - seconds per co-folding prediction, truncated construct
@@ -361,7 +361,7 @@ Measure and record, on the actual Kaggle GPU:
 - ESMFold2 throughput
 - whether Protenix v2 and Boltz-2 install at all
 - whether PyRosetta installs and licenses
-- **which confidence metrics each model actually emits.** §7.1 says "ipSAE or the model's equivalent", which is not yet resolved. ipSAE is a derived quantity; Protenix and Boltz may emit PAE, pTM and ipTM but not ipSAE itself. Confirm either a reference implementation or that ipSAE is computable from the emitted PAE matrix plus chain assignments. **If no model in the stack yields a usable interface-confidence metric, the objective function in §7.1 has no input and the plan must change before Day 2.**
+- **which confidence metrics each model actually emits.** §7.1 says "ipSAE or the model's equivalent", which is not yet resolved. ipSAE is a derived quantity; Protenix and Boltz may emit PAE, pTM and ipTM but not ipSAE itself. The requirement is either a reference implementation or that ipSAE is computable from the emitted PAE matrix plus chain assignments. **If no model in the stack yields a usable interface-confidence metric, the objective function in §7.1 has no input and the plan must change.**
 - numerical spread across 5 identical repeat runs — this is the noise floor for G4 and the tolerance band for CI
 
 ### Budget formula
@@ -396,7 +396,7 @@ Worked examples, 3 targets × 2 seeds, 12 hours available:
 
 **Affinity-only control:** the design that would win if ranked by confidence against T+ alone, ignoring specificity. If it binds all three targets while specificity-ranked designs do not, that is direct evidence the objective was right. **Place around rank 10** so it is still tested if only part of the list is selected.
 
-> **n = 20 cannot support an M1/M2/M3 comparison.** At a ~27% base rate split 4/5/9 you get two or three hits per arm. **Label the comparison exploratory in every output.** Do not report it as a result.
+> **n = 20 cannot support an M1/M2/M3 comparison.** At a ~27% base rate split 4/5/9 you get two or three hits per arm. **The comparison is labelled exploratory in every output** and is not reported as a result.
 
 ---
 
@@ -404,13 +404,13 @@ Worked examples, 3 targets × 2 seeds, 12 hours available:
 
 ### 12.1 Pre-registration
 
-**Before seeing any of your own designs' scores**, commit `PREREGISTRATION.md`: all gate thresholds, the ranking rule, the mechanism allocation, the Stage −1 numeric pass/fail rule, and the hypotheses. Timestamped git commit. This separates the work from essentially every competition entrant and most published design papers.
+**Before any of the project's own designs are scored**, `PREREGISTRATION.md` is committed with: all gate thresholds, the ranking rule, the mechanism allocation, the Stage −1 numeric pass/fail rule, and the hypotheses. The commit is timestamped in git. Pre-registration of this kind is uncommon in published design work.
 
 ### 12.2 The evaluation question — revised in v0.3
 
 > **v0.2 had this wrong.** It proposed a Proteinbase reference panel. Proteinbase carries binder/non-binder labels against single targets and **no decoys**, so it validates an affinity filter and cannot evaluate specificity margins — the novel component. It also overclaimed: binary binding prediction has already been measured [R2, R14].
 
-**The right question, answerable offline, independent of whether your designs get selected:**
+**The right question, answerable offline, independent of whether any designs are selected:**
 
 > Do co-folding specificity margins separate known mutant-versus-wild-type discriminators from non-discriminators?
 
@@ -526,13 +526,13 @@ Push deliberately bad designs through the **complete ranking pipeline**, not jus
 Adaptyv has noted that the standard fit assumes a **1:1 interaction** and that they have been adding further fitting models [R26]. The challenge also defines binding as either a fittable curve with a K_D, **or**, where the curve cannot be fitted, an association shift clearing 300% over the negative control [R18]. That second category is where the interesting failures live.
 
 Planned analysis:
-1. **Re-fit the sensorgrams independently.** Compare your K_D values against the reported ones.
+1. **The sensorgrams are re-fitted independently** and the K_D values compared with the reported ones.
 2. **Test the 1:1 assumption.** Check residual structure; try heterogeneous-ligand and two-state models where 1:1 fits badly.
 3. **Examine every unfittable curve.** Designs scored by the 300% rule are the ambiguous class. Characterise them rather than accepting the binary call.
 4. **Propagate fit uncertainty** into the specificity ratios. A K_D ratio built from two poorly determined fits carries more uncertainty than the point estimate suggests.
-5. **Re-derive the filter's precision and recall** using your own labels as well as the reported ones, and report both.
+5. **The filter's precision and recall are re-derived** using the project's own labels as well as the reported ones, and both are reported.
 
-Almost no competition entrant will re-analyse the raw data. It converts you from a consumer of someone else's measurement into someone who can interrogate it, which is the distinction that matters for the roles being targeted.
+Re-analysing the raw data turns the work from consuming someone else's measurement into interrogating it.
 
 ### 12.5b Theory-versus-measurement check
 
@@ -586,11 +586,11 @@ Report:
 
 **State parameter uncertainty honestly.** Copy numbers for this specific pMHC may not be well established. Present it as a sensitivity analysis over a stated range, never as a point prediction, and say which parameters dominate the result.
 
-Standard mass-action modelling, an afternoon's work, and essentially no competition entrant will do it. It is also the section that shows a clinician's instinct for whether a number means anything in a patient.
+This is standard mass-action modelling. It addresses whether a number carries meaning in a patient.
 
 ### 12.4 Post-hoc validation — conditional
 
-If and only if designs are selected and tested, measure the filter's precision and recall against the returned ground truth. **This is conditional on Track 3 selection, which is not guaranteed.** Do not build the project's value on it.
+If and only if designs are selected and tested, measure the filter's precision and recall against the returned ground truth. **This is conditional on designs being selected for testing, which is not guaranteed**, so the project's value does not rest on it.
 
 ---
 
@@ -600,12 +600,12 @@ Seven days is tight, and §10 makes it tighter.
 
 | Priority | Work |
 |---|---|
-| **Must** | §5.0 control sequence acquisition · Day-1 benchmark · **G0 geometric validity** · Stage −1 control panel with **false-reject rate (§5.4)** · pipeline through to 20 designs · `PREREGISTRATION.md` with parameter-free rules · **mutation testing level 1 (§12.4b)** · **funnel and distribution reporting (§12.3a)** · `METHODS.md` · `FINDINGS.md` · prescreen · submission |
+| **Must** | §5.0 control sequence acquisition · GPU benchmark · **G0 geometric validity** · Stage −1 control panel with **false-reject rate (§5.4)** · pipeline through to 20 designs · `PREREGISTRATION.md` with parameter-free rules · **mutation testing level 1 (§12.4b)** · **funnel and distribution reporting (§12.3a)** · `METHODS.md` · `FINDINGS.md` · prescreen · release of designs |
 | **Should** | §12.2 offline evaluation study · **mutation testing level 2, false-accept rate (§12.4b)** · **G9 Foldseek structural novelty** · §12.6 occupancy · adversarial log · `AGENT_ERRORS.md` · §12.5b theory-vs-measurement · REFERENCES.md |
 | **Could** | `REQUIREMENTS.md` with traceability matrix · full Snakemake CI · optional decoys D3–D5 · ensemble-versus-single comparison · power analysis · replication playbook (§13b) |
 
 > **Honest time cost.** `REQUIREMENTS.md` with an EARS-style traceability matrix is three to four hours. It documents the build thoroughly, but it competes directly with the false-accept-rate measurement for the same hours. **If forced to choose, measure the false-accept rate.** A traceability matrix documents the build; the false-accept rate is a result.
-| **After submission** | §12.5 raw sensorgram re-analysis, if designs are tested · §12.4 post-hoc precision and recall |
+| **After release of designs** | §12.5 raw sensorgram re-analysis, if designs are tested · §12.4 post-hoc precision and recall |
 
 §12.6 occupancy modelling sits in **Should** — it needs no GPU, runs on predicted K_D values before any experimental result exists, and can be written while folding jobs occupy the GPU.
 
@@ -613,7 +613,7 @@ Seven days is tight, and §10 makes it tighter.
 
 A short standalone document: **how to run a solo de novo binder design campaign on a free GPU tier.** Derived from what actually happened, including the benchmark numbers, the contingency decisions taken, what broke, and what it cost in hours.
 
-This is cheap because it is a byproduct of work already done, and it is the kind of artifact that gets cited and shared by people who are not otherwise interested in KRAS. Write it only after submission, from the real record — a playbook written in advance is a guess.
+It is a byproduct of work already done. It is written only after designs are released, from the real record, because a playbook written in advance is a guess.
 
 If the schedule slips, cut from Could, then Should. **Never cut from Must.**
 
@@ -631,7 +631,7 @@ If the schedule slips, cut from Could, then Should. **Never cut from Must.**
 - Explainable AI bolted on with no trained model to explain
 - Building another general evaluation framework — ProtDBench, BenchBB, BioDesignBench, ProteinBench, PDFBench already exist and are funded [R5–R8]
 
-> **Seniority is demonstrated by what is left out and whether you can say why.** A system touching twenty areas and going deep in none signals inability to scope.
+> **Scope is shown by what is left out and the stated reason.** A system touching twenty areas and going deep in none signals an unscoped project.
 
 ---
 
@@ -662,7 +662,7 @@ counterscreen/
   AGENT_ERRORS.md            # AI assistant failures, caught and guarded
   FINDINGS.md                # what validation changed about the design — the file outsiders read
   REQUIREMENTS.md            # numbered requirements, verification method each, traceability matrix
-  PLAYBOOK.md                # optional, written after submission
+  PLAYBOOK.md                # optional, written after release of designs
   docs/history/
     PROJECT_BRIEF_v0.2.md    # SUPERSEDED — kept as provenance, never as guidance
   campaigns/
@@ -678,43 +678,43 @@ counterscreen/
       METHODS.md
       REPORT.md
   benchmarks/
-    day1_gpu_benchmark.md
+    gpu_benchmark.md
   tests/
   docs/
 ```
 
 ## 16. Reproducibility — honest about the Kaggle constraint
 
-> **v0.2 claimed a pinned Docker image. Kaggle notebooks run Kaggle's container and cannot run your own image.** State the real position rather than the ideal one.
+> **v0.2 claimed a pinned Docker image. Kaggle notebooks run Kaggle's container and cannot run your own image.** The document states the real position, not the ideal one.
 
 | Concern | Approach |
 |---|---|
 | Environment | Record the Kaggle base image and its digest. Pin every package with `uv`. Ship a `Dockerfile` for independent reproduction off-Kaggle |
-| Determinism | GPU stages are **not** bit-reproducible — cuDNN nondeterminism, TF32, atomic ordering. Do not claim they are |
+| Determinism | GPU stages are **not** bit-reproducible — cuDNN nondeterminism, TF32, atomic ordering. No bit-reproducibility claim is made |
 | CI | Run CPU-only fixtures bit-exactly. For GPU stages, assert **numerical tolerance bands**, not byte equality |
 | Seeds | Log every seed. Record them in the provenance manifest |
 | Provenance | Git commit, package versions, model weight checksums, Kaggle image digest, input and output checksums |
 | Workflow | Snakemake regenerating the campaign from one command |
 | Quality | `ruff`, `mypy`, complexity limits, shellcheck-verified strict Bash |
 
-Commit continuously. Repo history is part of the artifact.
+Commits are made continuously; repository history is part of the artifact.
 
 ---
 
-## 17. Schedule
+## 17. Work sequence
 
-| Day | Work |
+| Phase | Work |
 |---|---|
-| 1 | **§5.0 control sequence acquisition (blocking)** · target prep · **Day-1 GPU benchmark** · install checks (Protenix, Boltz, PyRosetta) · Stage −1 control panel · go/no-go · G2 and G3 calibration · `PREREGISTRATION.md` committed |
+| 1 | §5.0 control sequence acquisition (blocking) · target prep · GPU benchmark · install checks (Protenix, Boltz, PyRosetta) · Stage −1 control panel · go/no-go · G2 and G3 calibration · `PREREGISTRATION.md` committed |
 | 2 | RFdiffusion, three hotspot schemes |
 | 3 | ProteinMPNN · ESMFold2 monomer filter |
-| 4–5 | Three-way counter-screen |
-| 6 | Interface scoring · ranking · clustering · prescreen |
-| 7 | `METHODS.md` · package · submit |
+| 4 | Three-way counter-screen |
+| 5 | Interface scoring · ranking · clustering · prescreen |
+| 6 | `METHODS.md` · package |
 | **After** | §12.5 raw sensorgram re-analysis when results return · §12.4 post-hoc calibration · §13b playbook |
 
-Offline evaluation study (§12.2) runs in parallel where GPU jobs leave CPU idle, and continues after submission.
-`AGENT_ERRORS.md` (§12.3b) is appended to throughout, from Day 1.
+Offline evaluation study (§12.2) runs in parallel where GPU jobs leave CPU idle, and continues after release of designs.
+`AGENT_ERRORS.md` (§12.3b) is appended to throughout.
 
 ---
 
@@ -724,7 +724,7 @@ Offline evaluation study (§12.2) runs in parallel where GPU jobs leave CPU idle
 - **The designable surface may be too small.** A 10-residue peptide mostly in the groove may not offer enough area for a 60 aa binder to read peptide-dominantly.
 - **Apo-state uncertainty.** Designing against a receptor-stabilised conformation that may not exist until the binder arrives.
 - **Training-data contamination.** 7OW structures may be in recent models' training sets, inflating control performance.
-- **Install failure** for Protenix, Boltz or PyRosetta on Kaggle. Day-1 check; fallbacks in §6 and §7.3.
+- **Install failure** for Protenix, Boltz or PyRosetta on Kaggle. Checked in the GPU benchmark; fallbacks in §6 and §7.3.
 - **Kaggle session loss.** Checkpoint everything.
 - **Testing not guaranteed** in Track 3. §12.5 and §12.4 are conditional on selection; the project's value must not depend on them.
 - **Control sequences may be unobtainable** (§5.0). Fallback is a VDJdb/IEDB panel, recorded as degraded.
@@ -737,10 +737,10 @@ Offline evaluation study (§12.2) runs in parallel where GPU jobs leave CPU idle
 
 | Competition | Status | Notes |
 |---|---|---|
-| Anthropic × Adaptyv Ch. 06+ | New challenge each Monday | Same mechanics, maximal reuse. Prefer a conventional binder target for a higher chance of a first experimental hit |
+| Anthropic × Adaptyv Ch. 06+ | New challenge each Monday | Same mechanics as Challenge 05 |
 | Poreva Open (MegaRobo) | Round 1 to 18 Nov; round 2 9 Nov–8 Dec | Cash prizes ¥1M / ¥500k / ¥200k. **Reportedly requires a team of ≥3 with institutional email; individual entries not accepted — verify directly** |
 | Changjiang Cup 2026 | Registration open | Nanobodies and minibinders, 5,000+ free wet-lab tests. Details unverified |
-| GEM × Adaptyv RBX-1 | **Closed 26 March 2026** | Do not pursue |
+| GEM × Adaptyv RBX-1 | **Closed 26 March 2026** | Not pursued |
 
 ---
 

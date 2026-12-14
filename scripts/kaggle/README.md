@@ -1,4 +1,4 @@
-# Day-1 Kaggle cells
+# Kaggle cells
 
 One file per notebook cell. **Paste the whole file** into a cell and run it —
 each is plain Python with no notebook magics, so it runs unchanged in a cell,
@@ -43,6 +43,6 @@ ISSUE-031). Cell 3 now says so instead of failing. Two ways to avoid it:
 
 - Switch the accelerator on before cell 0 and run all the cells in one
   session. This costs a few minutes of GPU quota during the install.
-- Or run cells 0 to 2 first, switch the accelerator, and run cell 2 again
-  before cell 3. Cell 2 replaces an existing environment, so it is safe to
-  repeat.
+- Or cells 0 to 2 run first, the accelerator is switched, and cell 2 runs again
+  before cell 3. Cell 2 replaces an existing environment, so repeating it is
+  safe.

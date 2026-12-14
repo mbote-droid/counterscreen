@@ -48,7 +48,7 @@ fold(sequence, target_spec, seed, model) -> FoldResult
     FoldResult: coordinates, per-metric confidence dict, wall time, model id, weights checksum
 ```
 
-This matters because the model stack is not settled (see §3) and because the Day-1 benchmark may force a substitution.
+This matters because the model stack is not settled (see §3) and because the GPU benchmark may force a substitution.
 
 ---
 
@@ -81,7 +81,7 @@ See `PROTOCOL.md` §6 for the scientific rationale. Engineering notes:
 | Tier | Model | Engineering risk |
 |---|---|---|
 | Cheap | ESMFold2 | Low. Well packaged |
-| Discrimination | Protenix v2 primary, Boltz-2 fallback | **Install on Kaggle unverified.** Day-1 check |
+| Discrimination | Protenix v2 primary, Boltz-2 fallback | **Install on Kaggle unverified.** Checked in the GPU benchmark |
 | Orthogonal | AF2 initial-guess | Needs the design model as the seed; requires care in the control panel (below) |
 
 ### The initial-guess trap
@@ -128,7 +128,7 @@ Threshold is calibrated from the control panel, not guessed. Also record contact
 
 Preferred: Rosetta `InterfaceAnalyzer` for `dG_separated`, `dSASA`, shape complementarity, buried unsatisfied polars.
 
-**PyRosetta requires a licence and may not be available** — the author operates under a company name, which can affect free-licence eligibility. Verify Day 1.
+**PyRosetta requires a licence and may not be available** — the author operates under a company name, which can affect free-licence eligibility. Availability is unverified.
 
 Rosetta-free fallback, all open:
 
@@ -181,7 +181,7 @@ gpu: <device name>
 
 ### Tolerance bands
 
-For GPU stages, CI asserts that confidence metrics reproduce within a stated tolerance, established empirically by running the same input five times on Day 1 and recording the observed spread. **That spread is also the noise floor used in the `2 × pooled SD` gate**, so it must be measured regardless.
+For GPU stages, CI asserts that confidence metrics reproduce within a stated tolerance, established empirically by running the same input five times and recording the observed spread. **That spread is also the noise floor used in the `2 × pooled SD` gate**, so it must be measured regardless.
 
 ---
 
@@ -189,7 +189,7 @@ For GPU stages, CI asserts that confidence metrics reproduce within a stated tol
 
 See `PROTOCOL.md` §10. Engineering requirements:
 
-- **Benchmark before planning.** The Day-1 benchmark writes `benchmarks/day1_gpu_benchmark.md` with measured seconds per prediction for each model and construct size. All budgets derive from that file, not from estimates.
+- **Benchmark before planning.** The GPU benchmark writes `benchmarks/gpu_benchmark.md` with measured seconds per prediction for each model and construct size. All budgets derive from that file, not from estimates.
 - **Checkpoint everything.** Kaggle sessions drop. Every stage writes its outputs to disk and is restartable from the last completed unit of work, not from the start of the stage.
 - **Idempotent stages.** Re-running a stage with the same inputs and seeds must not duplicate work; check for existing outputs by content hash.
 - **Queue discipline.** Order work so that the most informative candidates are scored first. If the session dies at 70%, you want the top candidates done, not a random 70%.
@@ -277,7 +277,7 @@ and a contract test asserts the order is non-decreasing in it.
 
 ## 9b. No number is ever typed into prose
 
-**Constraint, not a preference.** `METHODS.md` is a scored input to the competition. A stale or mistyped number there costs directly, and hand-copying results from a terminal into prose is how stale numbers happen.
+**Constraint, not a preference.** `METHODS.md` is the methods document for the study. A stale or mistyped number there misreports the work, and hand-copying results from a terminal into prose is how stale numbers happen.
 
 **Every numeric claim in a generated document is written as a key, not a value:**
 
@@ -291,7 +291,7 @@ The measured false-accept rate was [[far.point]] ([[ci.level]] CI [[far.ci_lo]]�
 - any bare numeral appears in a generated section outside a key, excluding cited literature values which carry a reference marker
 - any result file is newer than the last generated document
 
-The payoff is a sentence you can put in the methods: *every number in this report resolves mechanically to a result file.* For a document that judges read, that is a cheap and strong signal, and it is checkable by them.
+The result is a statement that can go in the methods: *every number in this report resolves mechanically to a result file.* Readers can check it.
 
 Literature values are the one exception, and they carry a `[Rn]` marker tying them to `REFERENCES.md` rather than to a result file.
 
@@ -305,7 +305,7 @@ Three append-only records are outputs of this project, not scaffolding. They mus
 |---|---|---|
 | `ADVERSARIAL_LOG.md` | Pipeline producing impossible or implausible output | Candidate findings; the basis for any edge-case contribution |
 | `AGENT_ERRORS.md` | AI assistant mistakes, detection route, guard added | Directly demonstrates the evaluation competence this project is meant to evidence |
-| `benchmarks/day1_gpu_benchmark.md` | Measured throughput per model and construct | Every compute decision derives from it; also the noise floor for the margin gate |
+| `benchmarks/gpu_benchmark.md` | Measured throughput per model and construct | Every compute decision derives from it; also the noise floor for the margin gate |
 | `FINDINGS.md` | What validation changed about the design | **The document outsiders actually read.** One entry per occasion where a check altered a decision: what was believed, what the check showed, what changed |
 
 For `AGENT_ERRORS.md`, classify each entry by detection route: automated test, human review, or downstream failure. **The proportion caught only by human review is the interesting number** — it bounds how far this process could be automated, and an honest answer there is worth more than a low count.

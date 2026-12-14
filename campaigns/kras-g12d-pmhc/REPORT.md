@@ -50,7 +50,7 @@ floor and that design's own pooled seed SD.
 
 | Quantity | Value |
 |---|---|
-| Campaign noise floor, from the Day-1 repeats | `[[noise.campaign_sd]]` |
+| Campaign noise floor, from the repeats | `[[noise.campaign_sd]]` |
 | Repeats it was measured from | `[[noise.repeats]]` |
 | Designs whose own seed SD exceeded the floor | `[[noise.above_floor]]` |
 | Ranking tie tolerance, `0.5 ×` the floor | `[[noise.tie_tolerance]]` |

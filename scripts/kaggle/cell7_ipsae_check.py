@@ -250,7 +250,7 @@ def main() -> int:
     agree = verdicts.count("agree")
     print(f"\n{agree} of {len(verdicts)} predictions agree within {TOLERANCE}.")
     if agree == len(verdicts):
-        print("Record in benchmarks/day1_gpu_benchmark.md: ipSAE agrees with the author's script")
+        print("Result for benchmarks/gpu_benchmark.md: ipSAE agrees with the author's script")
         print("on real Boltz output. Paste this table.")
         return 0
     print(
