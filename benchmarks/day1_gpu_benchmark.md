@@ -61,10 +61,7 @@ taken.
 | Foldseek installs, PDB database downloads | TM-score returned against a known structure | `TO RECORD` |
 | `binder-prescreen` installs | `--skip-prior-art` runs clean on a test FASTA | `TO RECORD` |
 
-**`ESMFold2` may not exist as a distinct release.** The name entered this
-specification from a secondary source and was never verified. Check whether it
-is a real separate package; if not, use ESMFold and amend `PROTOCOL.md` §6.
-Record which is the case: `TO RECORD`.
+**`ESMFold2` is a real release** (checked 13 Dec 2026, from its public README, licence files and source at commit `0e49787`; not yet run). MIT licence for code and weights. Fast variant is single-sequence. Multi-chain complexes are supported. The source computes a per-token PAE matrix (expected error 0 to 32 angstroms, 64 bins) and PAE logits, with a per-token chain id on the result, so it appears to meet the `SETUP.md` §5 condition. Still to confirm by running one prediction: PAE orientation, whether the logits reach the public API, and fit on a T4 (6B-parameter encoder; flash-attention kernels). Record: `TO RECORD` (run).
 
 ## pTMEnergy
 
