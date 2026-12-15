@@ -11,6 +11,7 @@ git log and `PREREGISTRATION.md` amendments.
 ## [Unreleased]
 
 ### Added
+- Kaggle cells 8 and 9: cell 8 installs `esm` (ESMFold2) in its own Python 3.12 environment; cell 9 folds the plumbing input once in a child process and reports load and fit, seconds, peak GPU memory, what the result holds (ptm, iptm, PAE matrix, per-chain-pair ipTM) and whether a seed reproduces. Source reading shows the public result carries the averaged PAE but not the PAE logits. Not yet run on Kaggle.
 - Day-1 sheet: cell 7 result (13 Dec). Our ipSAE agrees with the author's `ipsae.py` on all 9 saved Boltz predictions (gap below 0.000001). ipSAE varies a lot between seeds on the plumbing input (maximum 0.01 to 0.57). Seeds reproduced across two sessions.
 - Kaggle cell 7: runs our ipSAE and the author's `ipsae.py` (downloaded, unchanged) on every PAE file saved by cells 4 to 6 and prints both with a verdict per prediction (agree within 0.0001, swapped direction, or differ). The parser for the script's output table is written from memory of its format and reads columns by header name; if it finds no table it prints the raw output.
 - Day-1 sheet: cells 4 to 6 re-run on 13 Dec with the corrected KRAS sequence. All cell 5 checks pass; seeds reproduce exactly; ipTM ranged 0.48 to 0.87 across five seeds. The 10 Dec block is kept as history.
