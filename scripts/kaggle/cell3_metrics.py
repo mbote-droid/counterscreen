@@ -3,7 +3,7 @@
 `benchmarks/gpu_benchmark.md` calls this the pass condition:
 **ipSAE emitted directly, or a PAE matrix plus chain assignments** so ipSAE
 can be computed. If neither holds for any model in the stack, `PROTOCOL.md`
-§7.1 has no input and the plan changes before Day 2 -- that is a result, not an
+§7.1 has no input and the plan changes -- that is a result, not an
 obstacle to work around.
 
 Boltz lives in the Python 3.12 environment cell 2 created, not in the image's

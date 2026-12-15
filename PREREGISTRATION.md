@@ -201,7 +201,7 @@ Any analysis not listed here and performed later is labelled **post hoc** in all
 
 Interval by the Wilson method; by the rule of three where zero are accepted, giving a 95% upper bound near 7.5% at n = 40. That bound is reported as the result, never as zero.
 
-**This is a floor, and it is affordable.** Most adversarial designs die at G0, G1 or G5, all of which are CPU and cost seconds, so only survivors reach co-folding and the GPU cost is far below the worst case of 40 × 3 targets × 2 seeds. If the Day-1 benchmark shows room for more, raising n is an amendment logged below; it is never lowered.
+**This is a floor, and it is affordable.** Most adversarial designs die at G0, G1 or G5, all of which are CPU and cost seconds, so only survivors reach co-folding and the GPU cost is far below the worst case of 40 × 3 targets × 2 seeds. If the GPU benchmark shows room for more, raising n is an amendment logged below; it is never lowered.
 
 ---
 
@@ -259,4 +259,4 @@ without reading a primary source:
   7OW4/5/6, which [R12] attributes to Poole et al. 2022 rather than to Zhu et
   al. 2026. The entry is labelled `verified`. Resolve the accessions before
   building D3–D5.
-- **§5.0 control sequences** remain the Day-1 blocker. Nothing here changes that.
+- **§5.0 control sequences** remain a blocking prerequisite. Nothing here changes that.

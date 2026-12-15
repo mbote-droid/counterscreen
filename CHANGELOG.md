@@ -11,15 +11,16 @@ git log and `PREREGISTRATION.md` amendments.
 ## [Unreleased]
 
 ### Added
+- GPU benchmark sheet: cell 7 result (13 Dec). Our ipSAE agrees with the author's `ipsae.py` on all 9 saved Boltz predictions (gap below 0.000001). ipSAE varies a lot between seeds on the plumbing input (maximum 0.01 to 0.57). Seeds reproduced across two sessions.
 - Kaggle cell 7: runs our ipSAE and the author's `ipsae.py` (downloaded, unchanged) on every PAE file saved by cells 4 to 6 and prints both with a verdict per prediction (agree within 0.0001, swapped direction, or differ). The parser for the script's output table is written from memory of its format and reads columns by header name; if it finds no table it prints the raw output.
-- Day-1 sheet: cells 4 to 6 re-run on 13 Dec with the corrected KRAS sequence. All cell 5 checks pass; seeds reproduce exactly; ipTM ranged 0.48 to 0.87 across five seeds. The 10 Dec block is kept as history.
+- GPU benchmark sheet: cells 4 to 6 re-run on 13 Dec with the corrected KRAS sequence. All cell 5 checks pass; seeds reproduce exactly; ipTM ranged 0.48 to 0.87 across five seeds. The 10 Dec block is kept as history.
 - `counterscreen.fold.boltz.BoltzAdapter`: Boltz-2 behind the common `fold()` interface. Builds
   the YAML (target chains, then the binder last, no MSA), runs `boltz predict` with a fixed seed
   and `--write_full_pae`, and returns a `FoldResult` with the scores, the PAE matrix, one chain
   label per matrix row, the coordinates and the weights hash. `FoldResult` gained optional `pae`
   and `residue_chain_ids` (checked for consistency) so ipSAE can be computed from a result.
   Tested with a stand-in for the Boltz process; not yet run against real Boltz output, and file
-  names under `predictions/` are those seen in the Day-1 runs.
+  names under `predictions/` are those seen in the earlier runs.
 - `counterscreen.score.ipsae`: ipSAE from a PAE matrix and chain ids (per-residue d0 from the
   number of partners under the PAE cutoff, mean over those partners, maximum over residues;
   both directions and their maximum). Tested against a loop version of the definition and
@@ -28,23 +29,23 @@ git log and `PREREGISTRATION.md` amendments.
 - Tests for the decisions each Kaggle cell makes (cells 0 to 6, outside calls stubbed), taking
   cell coverage from 29% to 88%, and a CI check that every `cell*.py` appears in the coverage
   report and reaches 80% on its own (`scripts/check_cell_coverage.py`, `make cov-cells`).
-- Day-1 sheet: first look at the noise floor (cell 6, 10 Dec). A seed reproduces exactly;
+- GPU benchmark sheet: first look at the noise floor (cell 6, 10 Dec). A seed reproduces exactly;
   ipTM varies by SD 0.11 across seeds and pTMEnergy by SD 0.16, while pTM and pLDDT vary
   by about 0.01. Plumbing input, not the floor to register.
 - Kaggle cell 6: six seeded predictions of one input to measure the spread of each
   confidence metric and to test whether a seed reproduces a result.
-- Day-1 sheet: cell 5 result (6 Dec). The saved PAE logits reproduce Boltz's PAE file and
+- GPU benchmark sheet: cell 5 result (6 Dec). The saved PAE logits reproduce Boltz's PAE file and
   ipTM, chain order confirmed, pTMEnergy obtainable. Two identical-input runs gave ipTM
   0.786 and 0.603, noted as an early warning for the noise floor.
 - Kaggle cell 5 and `counterscreen.score.ptm_energy`: save Boltz's PAE logits through a
   wrapper (Boltz is not edited) and compute pTMEnergy from them, with checks against
   Boltz's own PAE and ipTM (DECISIONS.md D-8).
-- Day-1 sheet: first measured Boltz prediction (179 residues, T4): about 22 s in the
+- GPU benchmark sheet: first measured Boltz prediction (179 residues, T4): about 22 s in the
   prediction step, 64 s wall clock, peak memory about 2.7 GB. Full PAE matrix is written;
   no ipSAE and no pTMEnergy are emitted.
 - Kaggle cell 4: one timed Boltz prediction on a plumbing input, with a pTMEnergy and
-  PAE-file check, for the Day-1 sheet.
-- Day-1 sheet: Boltz 2.2.1 install and source inspection recorded (3 Dec). Confidence
+  PAE-file check, for the GPU benchmark sheet.
+- GPU benchmark sheet: Boltz 2.2.1 install and source inspection recorded (3 Dec). Confidence
   outputs seen in source only; to be confirmed on the first prediction.
 - `CHANGELOG.md` (this file).
 - `SETUP.md` restored. It had been removed while 28 references to it remained.
@@ -56,6 +57,7 @@ git log and `PREREGISTRATION.md` amendments.
   datasets in its sources table.
 
 ### Changed
+- `SETUP.md` and the GPU benchmark sheet: ESMFold2 is a real release (MIT, single-sequence Fast variant, complexes supported, source computes a PAE matrix and logits). The earlier "may not exist" note is replaced. Not yet run, so T4 fit and PAE orientation are open.
 - `boltz` added to the mypy missing-imports list, because it is installed only
   in the notebook environment and never in the project's own environment.
 - Kaggle cell 2 installs Boltz in an isolated Python 3.12 environment instead
@@ -63,9 +65,10 @@ git log and `PREREGISTRATION.md` amendments.
   (`BUILD_JOURNAL.md` ISSUE-013).
 
 ### Fixed
+- Kaggle cell 7 no longer ends with a red `SystemExit: 0` traceback in a notebook; it uses the same exit guard as the other cells.
 - The KRAS sequence in cells 4 and 5 was typed from memory and differed from UniProt at six
   residues besides G12D. It now comes from UniProt P01116 and `test_plumbing_input.py`
-  checks it. Earlier Day-1 numbers used the old sequence and are flagged for a re-run.
+  checks it. Earlier numbers used the old sequence and are flagged for a re-run.
 - Cell 4 crashed when listing arrays in an unrelated output file; it now reads only
   the prediction files.
 - Kaggle cell 3 no longer treats a present but unrunnable Boltz environment as a
@@ -89,7 +92,7 @@ git log and `PREREGISTRATION.md` amendments.
 - Stage −1 control catalogue loaded from `controls.yaml`.
 - `FINDINGS.md` F-1 to F-23, `AGENT_ERRORS.md`, `BUILD_JOURNAL.md`,
   `DECISIONS.md`, `REQUIREMENTS.md`, `DATA.md`.
-- Day-1 Kaggle cells as runnable files in `scripts/kaggle/` (5 Nov).
+- Kaggle cells as runnable files in `scripts/kaggle/` (5 Nov).
 - Snakefile, CI workflow, Dockerfile, claim checker.
 
 ### Changed

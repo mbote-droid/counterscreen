@@ -20,7 +20,7 @@ Protenix or Boltz may emit PAE, pTM and ipTM without emitting ipSAE itself.
 `SETUP.md` section 5 makes it the pass condition that decides the project --
 ipSAE emitted directly, or a PAE matrix plus chain assignments so it can be
 computed, and if neither then section 7.1 has no input and the plan changes
-before Day 2. An adapter declares what it emits and
+before the pipeline proceeds. An adapter declares what it emits and
 :func:`objective_has_an_input` applies that rule, so the decision is made by
 code against a declaration rather than by recollection.
 """
@@ -68,7 +68,7 @@ def objective_has_an_input(emits: frozenset[ConfidenceMetric]) -> bool:
 
     The pass condition of `SETUP.md` section 5. If this is false for every
     model in the stack, `PROTOCOL.md` section 7.1 has nothing to score and the
-    plan must change before Day 2 rather than be worked around.
+    plan must change rather than be worked around.
     """
     return ConfidenceMetric.IPSAE in emits or emits >= DERIVABLE_FROM
 

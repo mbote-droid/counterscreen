@@ -61,10 +61,7 @@ taken.
 | Foldseek installs, PDB database downloads | TM-score returned against a known structure | `TO RECORD` |
 | `binder-prescreen` installs | `--skip-prior-art` runs clean on a test FASTA | `TO RECORD` |
 
-**`ESMFold2` exists as a distinct release** (Biohub/esm repository, commit
-0e49787, 4 December 2026; MIT licence for code and weights). Verified from the
-source only. It has not been run, so its PAE output, access to PAE logits and
-T4 memory fit are unrecorded.
+**`ESMFold2` is a real release** (checked 13 Dec 2026, from its public README, licence files and source at commit `0e49787`; not yet run). MIT licence for code and weights. Fast variant is single-sequence. Multi-chain complexes are supported. The source computes a per-token PAE matrix (expected error 0 to 32 angstroms, 64 bins) and PAE logits, with a per-token chain id on the result, so it appears to meet the `SETUP.md` §5 condition. Unconfirmed until one prediction is run: PAE orientation, whether the logits reach the public API, and fit on a T4 (6B-parameter encoder; flash-attention kernels). Value: `TO RECORD` (run).
 
 ## pTMEnergy
 
@@ -100,6 +97,28 @@ Each model's emitted outputs are listed individually, not as whether it "has con
 `counterscreen.fold.adapter.objective_has_an_input` applies this rule to an
 adapter's declaration, so the decision is made by code against a declaration
 rather than by recollection.
+
+## ipSAE against the author's script
+
+Cell 7, 13 Dec, run after cells 4 to 6 in a fresh session (Boltz-2 2.2.1, T4). It computed ipSAE for every saved PAE file with `counterscreen.score.ipsae` logic and with Dunbrack's `ipsae.py` (downloaded from github.com/DunbrackLab/IPSAE `main`, sha256 `10cf9b08c68c91e06cb28526cf2026f47a3980c9048fd3226d13e3304eaf1c27`, 45,140 bytes), run unchanged with PAE cutoff 10 and distance cutoff 10 on the same PAE file and PDB.
+
+**Result: 9 of 9 predictions agree** (largest gap below 0.000001; the script prints six decimals). Both directions and the maximum match, and the direction is not swapped, so both sides read the PAE matrix in the same orientation.
+
+| Prediction | A to B | B to A | max |
+|---|---|---|---|
+| seed101 (and again) | 0.1052 | 0.4464 | 0.4464 |
+| seed102 | 0.0311 | 0.2392 | 0.2392 |
+| seed103 | 0.0104 | 0.0108 | 0.0108 |
+| seed104 | 0.1566 | 0.5671 | 0.5671 |
+| seed105 | 0.0263 | 0.1994 | 0.1994 |
+| timed / warmup / with_logits (unseeded) | 0.0238 / 0.0600 / 0.0265 | 0.1432 / 0.3821 / 0.1919 | same as B to A |
+
+What this does and does not show:
+
+- It shows our implementation reproduces the author's script on real Boltz output, for two chains, cutoff 10, and one 169-residue chain against a 10-residue chain. It does not show that the script itself is right against the paper; both follow the same definition.
+- **ipSAE is very noisy across seeds on this input.** The maximum over the five seeds is 0.4464, 0.2392, 0.0108, 0.5671, 0.1994: mean 0.29, SD about 0.22. Seed 103 gives almost no interface (0.01) where seed 104 gives 0.57. This is a plumbing input (arbitrary peptide, no MSA), so the size is not the floor to register, but a margin of two ipSAE values will inherit this spread.
+- **Seeds reproduced across sessions.** Cell 6 in this session gave the same numbers as in the earlier session, to four decimals, for all five seeds (for example seed 101 ipTM 0.8445, pTMEnergy -3.0850). Both sessions used a T4 and the same Boltz version. Other GPU types are not tested.
+- Unseeded runs differ as before: ipTM 0.6965 (cell 4) and 0.7022 (cell 5) here, against 0.7934 and 0.6264 in the earlier session.
 
 ## Throughput
 
