@@ -1,6 +1,6 @@
 """Cell 6 -- the campaign noise floor, and whether a seed can be reproduced.
 
-`benchmarks/day1_gpu_benchmark.md` requires the same input to be folded at
+`benchmarks/gpu_benchmark.md` requires the same input to be folded at
 least five times, with the spread of every confidence metric recorded: that
 spread is the noise floor that G4 and the ranking tie tolerance divide by
 (`PREREGISTRATION.md` §5, amendments A6 and A9). Two earlier runs of an
@@ -221,10 +221,8 @@ def main() -> int:
         ),
         encoding="utf-8",
     )
-    print(f"Saved {SUMMARY}. Record the table and the repeat gaps in")
-    print(
-        "benchmarks/day1_gpu_benchmark.md. This is the plumbing input, not the floor to register."
-    )
+    print(f"Saved {SUMMARY}. The table and the repeat gaps go in")
+    print("benchmarks/gpu_benchmark.md. This is the plumbing input, not the floor to register.")
     return 0
 
 

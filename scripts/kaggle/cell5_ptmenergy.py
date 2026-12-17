@@ -292,7 +292,7 @@ def check_outputs(folder: Path) -> int:
         f"\npTMEnergy = {ptm_energy(logits, asym_id):.4f}  (lower means more likely; "
         "only comparable within one model)"
     )
-    print("Record in benchmarks/day1_gpu_benchmark.md: the three PASS lines and this value.")
+    print("Values for benchmarks/gpu_benchmark.md: the three PASS lines and this value.")
     return 0
 
 
@@ -310,7 +310,7 @@ def main() -> int:
     WRAPPER_PATH.write_text(WRAPPER, encoding="utf-8")
     status, seconds = run_boltz()
     if status:
-        print(f"Boltz exited with status {status} after {seconds:.0f} s. Record it as a result.")
+        print(f"Boltz exited with status {status} after {seconds:.0f} s. This is a result.")
         return RUN_FAILED
     print(f"\nBoltz finished in {seconds:.0f} s (includes model loading).")
     folder = next((OUT_DIR / "boltz_results_smoke" / "predictions").glob("*"), None)

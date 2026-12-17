@@ -2,8 +2,8 @@
 
 `SETUP.md` §3.5 requires every control sequence recorded with its source,
 accession, allele, on-target peptide, off-target peptides, residue-difference
-count and expected outcome. `PROTOCOL.md` §5.0 makes this a blocking Day-1
-task: Stage −1 cannot run without it.
+count and expected outcome. `PROTOCOL.md` §5.0 makes this a blocking
+prerequisite: Stage −1 cannot run without it.
 
 **Status: the panel cannot yet be folded.** The targets and peptides below are
 read from the published table. The **binder sequences are not published in the

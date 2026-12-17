@@ -2,9 +2,9 @@
 
 **Spec version 0.5** · 2 November 2026 · part of a five-file set: `PROTOCOL.md`, `DESIGN.md`, `METHODS.md`, `PREREGISTRATION.md`, `REFERENCES.md`
 
-**Status: template.** Sections marked `[FILL]` are completed as the campaign runs. This file is both the submission methods document and the basis for later publication.
+**Status: template.** Sections marked `[FILL]` are completed as the campaign runs. This file is the methods document and the basis for later publication.
 
-> This document is a **scored input** to the competition's selection process [R19]. It is not paperwork.
+> This document describes the method as run. Competition selection prompts that read method descriptions are described in [R19].
 
 ---
 
@@ -12,7 +12,7 @@
 
 `[FILL — one line, factual]` State which AI tools were used and for what: e.g. pipeline implementation, analysis scripting, literature search, draft review.
 
-Rationale for including this: the competition scores method descriptions, the toolchain is part of the method, and honest provenance matters. This is separate from repository commit attribution, which carries the author's account only.
+Rationale for including this: the toolchain is part of the method, and honest provenance matters. This is separate from repository commit attribution, which carries the author's account only.
 
 ---
 

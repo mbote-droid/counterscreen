@@ -52,7 +52,7 @@ GPU_STAGE_MESSAGE = (
     "PROTOCOL.md section 10 runs the generative and folding stages on Kaggle's "
     "free tier; this rule exists so the dependency graph is complete, not so "
     "it can be run here. Record the benchmark in "
-    "benchmarks/day1_gpu_benchmark.md before relying on any budget."
+    "benchmarks/gpu_benchmark.md before relying on any budget."
 )
 
 

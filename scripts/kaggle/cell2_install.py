@@ -91,7 +91,7 @@ def main() -> int:
     if status == 0:
         print(f"Boltz is in {VENV}. Cell 3 reads it from there.")
     else:
-        print("Record the last line above in benchmarks/day1_gpu_benchmark.md.")
+        print("The last line above is the value for benchmarks/gpu_benchmark.md.")
     return status
 
 

@@ -7,7 +7,7 @@ the questions that decide the project:
    of residues, with chains in the order given? (ipSAE needs both.)
 2. Is anything called pTMEnergy emitted, or can it be built from what is?
    RH3 in amendment A14 depends on this and is dropped if it cannot.
-3. Seconds per prediction and peak GPU memory, for the Day-1 budget.
+3. Seconds per prediction and peak GPU memory, for the compute budget.
 
 The input is a plumbing test, not a result: KRAS G12D (169 residues) and an
 arbitrary 10-residue peptide, with no MSA so it needs no network after the
@@ -200,13 +200,13 @@ def main() -> int:
     print("\n--- run 1 (downloads weights, not timed) ---", flush=True)
     status, seconds, _ = predict(WORK / "warmup")
     if status:
-        print(f"Boltz exited with status {status} after {seconds:.0f} s. Record it as a result.")
+        print(f"Boltz exited with status {status} after {seconds:.0f} s. This is a result.")
         return PREDICTION_FAILED
 
     print("\n--- run 2 (timed) ---", flush=True)
     status, seconds, peak = predict(WORK / "timed")
     if status:
-        print(f"Boltz exited with status {status} after {seconds:.0f} s. Record it as a result.")
+        print(f"Boltz exited with status {status} after {seconds:.0f} s. This is a result.")
         return PREDICTION_FAILED
     print(f"\nTIMED RUN: {seconds:.0f} s wall clock, peak GPU memory about {peak} MiB")
     print("(Wall clock includes model loading, so it is an upper bound on s/prediction.)")
@@ -214,7 +214,7 @@ def main() -> int:
     subprocess.run([str(VENV_BIN / "python"), "-c", INSPECT, str(WORK / "timed")], check=False)
 
     summary = {"gpu": gpu, "seconds": round(seconds), "peak_mib": peak}
-    print("\nRecord in benchmarks/day1_gpu_benchmark.md:", json.dumps(summary))
+    print("\nValues for benchmarks/gpu_benchmark.md:", json.dumps(summary))
     print("Also record: PAE file present, PAE size vs total residues, chain order,")
     print("and whether any pTMEnergy line appeared above.")
     return 0

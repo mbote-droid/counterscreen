@@ -97,7 +97,7 @@ Selection procedure, fixed in advance:
 
 ## 5. Noise floor
 
-Measured on Day 1 by running identical input **5 times** and recording the spread of each confidence metric. That measured spread defines the `pooled SD` used in G4.
+Measured by running identical input **5 times** and recording the spread of each confidence metric. That measured spread defines the `pooled SD` used in G4.
 
 The repeat count is registered here rather than left open because the `2 × pooled SD` rule of G4, and therefore §2's pass condition, is measured against it: a repeat count chosen after seeing how noisy the metric turned out would set the noise floor to suit the result. Five is not a new decision — it is what `PROTOCOL.md` §10 and `DESIGN.md` §5 already specify for the same measurement.
 
@@ -201,7 +201,7 @@ Any analysis not listed here and performed later is labelled **post hoc** in all
 
 Interval by the Wilson method; by the rule of three where zero are accepted, giving a 95% upper bound near 7.5% at n = 40. That bound is reported as the result, never as zero.
 
-**This is a floor, and it is affordable.** Most adversarial designs die at G0, G1 or G5, all of which are CPU and cost seconds, so only survivors reach co-folding and the GPU cost is far below the worst case of 40 × 3 targets × 2 seeds. If the Day-1 benchmark shows room for more, raising n is an amendment logged below; it is never lowered.
+**This is a floor, and it is affordable.** Most adversarial designs die at G0, G1 or G5, all of which are CPU and cost seconds, so only survivors reach co-folding and the GPU cost is far below the worst case of 40 × 3 targets × 2 seeds. If the GPU benchmark shows room for more, raising n is an amendment logged below; it is never lowered.
 
 ---
 
@@ -246,7 +246,7 @@ they follow from the amendments above:
 | `README.md` | Licence resolved: MIT for code, CC-BY-4.0 for documentation |
 | `PROTOCOL.md` §7.1, §8 | G4's denominator named explicitly, per A9 |
 | `DESIGN.md` §4 | Implementation note separates *which* SD is measured from *what G4 divides by*, per A9 |
-| `benchmarks/day1_gpu_benchmark.md` | Noise-floor section now states how the recorded SD is used, replacing the unresolved-ambiguity note |
+| `benchmarks/gpu_benchmark.md` | Noise-floor section now states how the recorded SD is used, replacing the unresolved-ambiguity note |
 | `DESIGN.md` §8b | Cascade diagram leads with G8 and names why G6 follows co-folding, per A10 |
 | `METHODS.md` §8.7 | Funnel table reordered to the pipeline order; it had also listed G5 after G4, which no ordering ever used |
 
@@ -259,4 +259,4 @@ without reading a primary source:
   7OW4/5/6, which [R12] attributes to Poole et al. 2022 rather than to Zhu et
   al. 2026. The entry is labelled `verified`. Resolve the accessions before
   building D3–D5.
-- **§5.0 control sequences** remain the Day-1 blocker. Nothing here changes that.
+- **§5.0 control sequences** remain a blocking prerequisite. Nothing here changes that.
