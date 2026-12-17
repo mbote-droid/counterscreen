@@ -201,7 +201,7 @@ def test_cell3_inspects_the_current_interpreter_when_there_is_no_environment(
     assert seen[0][0] == sys.executable
     out = capsys.readouterr().out
     assert "No Boltz environment found" in out
-    assert "Record in benchmarks" in out
+    assert "Values for benchmarks" in out
 
 
 def test_cell3_reports_a_model_that_cannot_be_imported_as_the_answer(
@@ -209,7 +209,7 @@ def test_cell3_reports_a_model_that_cannot_be_imported_as_the_answer(
 ) -> None:
     _fake_probe(monkeypatch, cell3, cell3.NOT_IMPORTABLE)
     assert cell3.main() == 1
-    assert "Day-1 answer" in capsys.readouterr().out
+    assert "answer for this model" in capsys.readouterr().out
 
 
 def test_cell3_passes_through_any_other_failure_status(
@@ -282,7 +282,7 @@ def test_cell4_reports_a_failed_first_prediction_as_a_result(
     monkeypatch.setattr(cell4, "energy_in_source", lambda: None)
     monkeypatch.setattr(cell4, "predict", lambda _out: (1, 3.0, 0))
     assert cell4.main() == cell4.PREDICTION_FAILED
-    assert "Record it as a result" in capsys.readouterr().out
+    assert "This is a result" in capsys.readouterr().out
 
 
 def test_cell4_times_the_second_run_and_not_the_first(
@@ -376,7 +376,7 @@ def test_cell5_writes_the_wrapper_and_the_input_then_runs_boltz_through_the_wrap
     assert cell5.main() == cell5.RUN_FAILED
     assert cell5.WRAPPER_PATH.read_text() == cell5.WRAPPER
     assert cell5.INPUT.read_text() == cell5.YAML
-    assert "Record it as a result" in capsys.readouterr().out
+    assert "This is a result" in capsys.readouterr().out
 
 
 def test_cell5_reports_when_boltz_wrote_no_predictions_folder(

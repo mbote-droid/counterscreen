@@ -1,9 +1,9 @@
 """Cell 3 — the check that decides the project.
 
-`benchmarks/day1_gpu_benchmark.md` calls this the pass condition:
+`benchmarks/gpu_benchmark.md` calls this the pass condition:
 **ipSAE emitted directly, or a PAE matrix plus chain assignments** so ipSAE
 can be computed. If neither holds for any model in the stack, `PROTOCOL.md`
-§7.1 has no input and the plan changes before Day 2 -- that is a result, not an
+§7.1 has no input and the plan changes -- that is a result, not an
 obstacle to work around.
 
 Boltz lives in the Python 3.12 environment cell 2 created, not in the image's
@@ -13,7 +13,7 @@ interpreter. If one exists but cannot run, it stops and says so: inspecting
 the wrong interpreter would report "boltz did not import", which looks like a
 verdict on Boltz and is not one.
 
-Record what the model *emits*, not whether it "has confidence". Accelerator on
+The question is what the model *emits*, not whether it "has confidence". Accelerator on
 from here.
 """
 
@@ -91,12 +91,12 @@ def main() -> int:
     print("inspecting with", python, flush=True)
     result = subprocess.run([str(python), "-c", PROBE], check=False)
     if result.returncode == NOT_IMPORTABLE:
-        print("That is the Day-1 answer for this model. Record it and try Protenix.")
+        print("This is the answer for this model. Protenix has not been tried.")
         return 1
     if result.returncode:
         return result.returncode
 
-    print("\nRecord in benchmarks/day1_gpu_benchmark.md, per model:")
+    print("\nValues for benchmarks/gpu_benchmark.md, per model:")
     print("  metrics emitted | PAE matrix available | chain assignments available")
     return 0
 

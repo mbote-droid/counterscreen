@@ -20,9 +20,8 @@ target and decoy, and treats affinity as a constraint.
 
 ## Two deliverables
 
-**1 · A design campaign.** Entries into open protein-design competitions that
-provide free wet-lab validation, producing experimentally measured results
-published openly. Campaign 1 targets the KRAS G12D neoantigen `VVVGADGVGK` on
+**1 · A design campaign.** Protein-binder designs, with any experimentally
+measured results to be published openly. Campaign 1 targets the KRAS G12D neoantigen `VVVGADGVGK` on
 HLA-A\*11:01, against the wild-type peptide differing at a single position and
 against the peptide-free complex.
 

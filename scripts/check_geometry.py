@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 _MIN_ARGC = 3
 
 #: Readers by file extension. Handing a `.cif` to the PDB reader produced an
-#: opaque float-parsing error from inside `biotite`, which on Day 1 is time
+#: opaque float-parsing error from inside `biotite`, which early in a build is time
 #: spent on the wrong question (`BUILD_JOURNAL.md` ISSUE-025).
 _READERS = {".pdb": read_pdb, ".cif": read_cif, ".mmcif": read_cif}
 

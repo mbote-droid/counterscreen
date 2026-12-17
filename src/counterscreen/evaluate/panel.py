@@ -260,7 +260,7 @@ def load_catalogue(path: Path) -> tuple[Control, ...]:
 
     The panel is data rather than code so that obtaining a control is an edit
     to one file and the go/no-go recomputes from it. `PROTOCOL.md` section 5.0
-    makes assembling the panel a blocking Day-1 task, and until this existed
+    makes assembling the panel a blocking prerequisite, and until this existed
     the real panel lived only in a test fixture, where nothing the campaign
     runs could read it.
 

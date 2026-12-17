@@ -165,7 +165,7 @@ If more than 5% of shuffled runs yield a win, the pipeline is treated as leaky a
 
 **Win.** The §2.7 criterion is met against the ipSAE margin, not against the raw baseline.
 
-**Dependency.** pTMEnergy requires error distributions, which some models do not output. The Day-1 check records what each model outputs. If the required output is unavailable, RH3 is dropped and reported. No substitute is used.
+**Dependency.** pTMEnergy requires error distributions, which some models do not output. The install check records what each model outputs. If the required output is unavailable, RH3 is dropped and reported. No substitute is used.
 
 ---
 

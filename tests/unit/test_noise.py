@@ -18,7 +18,7 @@ def floor(
     sd: float = 0.02,
     metric: str = "ipsae",
     repeats: int = REGISTERED_REPEATS,
-    source: str = "benchmarks/day1_gpu_benchmark.md",
+    source: str = "benchmarks/gpu_benchmark.md",
 ) -> NoiseFloor:
     return NoiseFloor(metric=metric, sd=sd, repeats=repeats, source=source)
 

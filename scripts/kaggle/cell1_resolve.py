@@ -70,7 +70,7 @@ def main() -> int:
         print(f"pip exited {result.returncode}. If the lines above name a version")
         print(f"conflict, {PACKAGE} does not resolve for this interpreter; if they")
         print("name a network or index error, that is a different problem.")
-        print("Record which, in benchmarks/day1_gpu_benchmark.md, before cell 2.")
+        print("The result belongs in benchmarks/gpu_benchmark.md.")
     return result.returncode
 
 
