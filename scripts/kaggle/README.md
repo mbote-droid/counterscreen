@@ -20,6 +20,7 @@ valid Python and nothing caught it (`BUILD_JOURNAL.md` ISSUE-029).
 | 7 | `cell7_ipsae_check.py` | either | Computes ipSAE for every saved prediction two ways, ours and the author's `ipsae.py` (downloaded; needs internet), and prints both. Needs cells 4 to 6 run first in the same session. No GPU used |
 | 8 | `cell8_esmfold2_install.py` | **off** | Create a separate Python 3.12 environment (`esm-venv`) with `uv` and install `esm` (ESMFold2) there, visibly, with a hard time limit |
 | 9 | `cell9_esmfold2_probe.py` | **on** | Folds the cell 4 plumbing input once with ESMFold2 in a child process and reports: load and fit on the GPU, seconds, peak memory, what the result holds (ptm, iptm, PAE matrix, per-chain-pair ipTM), and whether a seed reproduces. Independent of cells 2 to 7 |
+| 10 | `cell10_esmfold2_repro.py` | **on** | ESMFold2 reproducibility: five same-seed folds, five different seeds, LM dropout off, PyTorch deterministic mode, one fold at the default 200 sampling steps, and a check that the prepared input is identical between builds. Prints the same-seed drift as a share of the seed-to-seed spread. Needs cell 8 first; about half an hour on a T4 |
 
 Cells 0–2 need no GPU, and a GPU session spends the 30 h/week quota at
 wall-clock rate whether or not the GPU is touched. **When the run will go on to

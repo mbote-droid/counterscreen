@@ -11,6 +11,8 @@ git log and `PREREGISTRATION.md` amendments.
 ## [Unreleased]
 
 ### Added
+- Kaggle cell 10: measures ESMFold2 reproducibility in arms (same seed x5, different seeds, LM dropout off, deterministic mode, 200 sampling steps, prepared-input comparison). `fold()` applies LM dropout 0.3 at inference by default, which the cell-9 probe used. Not yet run on Kaggle.
+- Cell 9 result on a T4 (17 Dec): ESMFold2 loads and folds (peak 7.29 GiB, 92 s then 75 s at 100 sampling steps); the result holds ptm, iptm, a 179x179 PAE and per-chain-pair ipTM, and no PAE logits; the same seed gave a largest PAE difference of 0.99 A between two folds.
 - Kaggle cells 8 and 9: cell 8 installs `esm` (ESMFold2) in its own Python 3.12 environment; cell 9 folds the plumbing input once in a child process and reports load and fit, seconds, peak GPU memory, what the result holds (ptm, iptm, PAE matrix, per-chain-pair ipTM) and whether a seed reproduces. Source reading shows the public result carries the averaged PAE but not the PAE logits. Not yet run on Kaggle.
 - GPU benchmark sheet: cell 7 result (13 Dec). Our ipSAE agrees with the author's `ipsae.py` on all 9 saved Boltz predictions (gap below 0.000001). ipSAE varies a lot between seeds on the plumbing input (maximum 0.01 to 0.57). Seeds reproduced across two sessions.
 - Kaggle cell 7: runs our ipSAE and the author's `ipsae.py` (downloaded, unchanged) on every PAE file saved by cells 4 to 6 and prints both with a verdict per prediction (agree within 0.0001, swapped direction, or differ). The parser for the script's output table is written from memory of its format and reads columns by header name; if it finds no table it prints the raw output.
