@@ -11,6 +11,7 @@ git log and `PREREGISTRATION.md` amendments.
 ## [Unreleased]
 
 ### Added
+- GPU benchmark sheet: ESMFold2 on a T4 (cells 9 and 10). Fits (7.29 GiB), about 75 s per fold. Same-seed drift is 17% of the seed spread by default and 7% with LM dropout off; PyTorch deterministic mode removes it (identical PAE, ptm, iptm over three folds, 78 s per fold). Drift is concentrated at the interface. No PAE logits on the result. ipSAE was 0 for all folds on the stand-in input.
 - Kaggle cell 10: measures ESMFold2 reproducibility in arms (same seed x5, different seeds, LM dropout off, deterministic mode, 200 sampling steps, prepared-input comparison). `fold()` applies LM dropout 0.3 at inference by default, which the cell-9 probe used. Not yet run on Kaggle.
 - Cell 9 result on a T4 (17 Dec): ESMFold2 loads and folds (peak 7.29 GiB, 92 s then 75 s at 100 sampling steps); the result holds ptm, iptm, a 179x179 PAE and per-chain-pair ipTM, and no PAE logits; the same seed gave a largest PAE difference of 0.99 A between two folds.
 - Kaggle cells 8 and 9: cell 8 installs `esm` (ESMFold2) in its own Python 3.12 environment; cell 9 folds the plumbing input once in a child process and reports load and fit, seconds, peak GPU memory, what the result holds (ptm, iptm, PAE matrix, per-chain-pair ipTM) and whether a seed reproduces. Source reading shows the public result carries the averaged PAE but not the PAE logits. Not yet run on Kaggle.

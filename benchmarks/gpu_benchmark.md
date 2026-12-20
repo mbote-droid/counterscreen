@@ -61,7 +61,7 @@ taken.
 | Foldseek installs, PDB database downloads | TM-score returned against a known structure | `TO RECORD` |
 | `binder-prescreen` installs | `--skip-prior-art` runs clean on a test FASTA | `TO RECORD` |
 
-**`ESMFold2` is a real release** (checked 13 Dec 2026, from its public README, licence files and source at commit `0e49787`; not yet run). MIT licence for code and weights. Fast variant is single-sequence. Multi-chain complexes are supported. The source computes a per-token PAE matrix (expected error 0 to 32 angstroms, 64 bins) and PAE logits, with a per-token chain id on the result, so it appears to meet the `SETUP.md` §5 condition. Unconfirmed until one prediction is run: PAE orientation, whether the logits reach the public API, and fit on a T4 (6B-parameter encoder; flash-attention kernels). Value: `TO RECORD` (run).
+**`ESMFold2` is a real release** (source at commit `0e49787`; MIT licence for code and weights). It was run on a T4; results are in the section "ESMFold2 on a T4" below.
 
 ## pTMEnergy
 
@@ -212,6 +212,35 @@ name, the SD, the repeat count and a source pointing back at this sheet. There
 are no defaults: a gate cannot run against a floor nobody measured, and an SD
 of zero is refused as a failed measurement rather than taken as a perfectly
 reproducible model. `DECISIONS.md` D-5 carries the argument for the maximum.
+
+## ESMFold2 on a T4
+
+Model `biohub/ESMFold2.1`, `esm` 3.5.1, PyTorch 2.16.0+cu132, Tesla T4 (14.6 GiB). Input: the plumbing input of cell 4 (KRAS 1 to 169 with G12D plus an arbitrary 10-residue peptide, 179 residues, no MSA), 20 loops, 100 sampling steps unless stated. The peptide is arbitrary, so the scores below say nothing about binding.
+
+**Fit and speed** (cell 9). The model loads and folds on the T4. Load 276 s including a download of about 2 min. Peak GPU memory during a fold 7.29 GiB. A fold takes about 75 s (73 to 75 s in steady state). One fold at 200 sampling steps (the default) took 78 s against 75 s at 100 steps, so the sampling steps are a small part of the time. For comparison, Boltz took 64 to 72 s wall clock on the same input.
+
+**What the result holds.** `ptm`, `iptm`, a per-token `pae` (179 x 179, 0.25 to 30.25 A, mean |PAE - PAE.T| 3.2 A), `pair_chains_iptm`, `residue_index`, `entity_id`, `plddt`. It holds no PAE logits, so a pTMEnergy for ESMFold2 needs a wrapper like the one in cell 5. The PAE orientation (which index is the aligned residue) is not shown by the output and is unverified.
+
+**Reproducibility** (cell 10, two sessions). `fold()` applies dropout to the language-model embeddings at inference by default (`lm_dropout=0.3`, seeded). Mean pairwise |dPAE| over the whole matrix, in angstroms:
+
+| Arm | Folds | Mean pairwise gap | Largest single entry | iptm SD |
+|---|---|---|---|---|
+| A: same seed 101, default settings | 5 | 0.067 | 1.3 to 2.7 | 0.0021 |
+| B: seeds 102 to 106, default settings | 5 | 0.399 | 5.5 to 11.5 | 0.0145 |
+| C: same seed, `lm_dropout=0` | 3 | 0.023 | 0.8 to 1.3 | 0.00056 |
+| E: seeds 102 to 104, `lm_dropout=0` | 3 | 0.333 | 7.2 | 0.0023 |
+| D: same seed, `torch.use_deterministic_algorithms(True)` | 3 | **0.000** | 0.000 | 0.000 |
+
+- With the default settings, same-seed drift is 17% of the seed-to-seed spread in mean |dPAE| (0.067 against 0.399). With dropout off it is 7% (0.023 against 0.333).
+- Deterministic mode gave identical PAE, ptm and iptm in all three folds, and PyTorch reported no operation without a deterministic implementation. It cost 78 s per fold against 75 s. The cause of the drift is therefore non-deterministic GPU kernels.
+- The prepared input tensors (29) were identical between two builds, so input preparation does not contribute.
+- The first fold was not slower than later folds (73.3 s against 73.1 s in one session).
+- Same-seed drift sits mostly at the interface. In arm A the mean |dPAE| was 0.03 to 0.06 A within KRAS and 0.26 to 0.53 A for KRAS rows against peptide columns. Seed spread is also largest there (1.2 A in one pair).
+- Turning dropout off lowered the seed spread of iptm from 0.0145 to 0.0023, but that arm has three folds, and the mean PAE seed spread changed little (0.399 to 0.333).
+- Every interface PAE entry was above 13.5 A (mean 21 to 22 A), so ipSAE at the 10 A cutoff was 0.000 for all 20 folds. No entry crossed the cutoff in the five same-seed folds. The effect of drift on ipSAE for a confidently placed interface is not measured and needs a real complex.
+- ESMFold2's iptm seed SD of 0.0145 on this input is about a tenth of Boltz's (0.15). This is one input with 5 seeds.
+
+Limits: one stand-in input, one GPU type, small fold counts, no real binder.
 
 ## Training-data contamination
 
