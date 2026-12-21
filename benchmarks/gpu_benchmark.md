@@ -262,6 +262,47 @@ Model `biohub/ESMFold2.1`, `esm` 3.5.1, PyTorch 2.16.0+cu132, Tesla T4 (14.6 GiB
 
 Limits: one stand-in input, one GPU type, small fold counts, no real binder.
 
+## ESMFold2 on real constructs of growing size (cell 12)
+
+One fold per construct on a T4 (Tesla T4, 14.56 GiB), seed 101, 20 loops, 100 sampling steps, PyTorch deterministic mode. All constructs come from the 7OW6 crystal structure (observed residues only). Peptide `VVVGADGVGK`. Only the printed output of the run is recorded here.
+
+| Rung | Construct | Residues | Seconds | Peak GPU memory | ptm | iptm |
+|---|---|---|---|---|---|---|
+| R1 | platform (A 1 to 180) + peptide | 190 | 86 | 7.5 GiB | 0.971 | 0.940 |
+| R2 | full pMHC (A, B, C) | 385 | 386 | 8.9 GiB | 0.968 | 0.969 |
+| R3 | platform + peptide + TCR (D, E) | 616 | 1094 | 12.1 GiB | 0.909 | 0.915 |
+| R4 | full pMHC + TCR | 811 | out of memory | above 14.56 GiB | | |
+
+R4 failed while allocating 644 MiB with 13.12 GiB already allocated by PyTorch.
+
+**Time.** Seconds grow with residues to the power 2.1 (R1 to R2) and 2.2 (R2 to R3). One fold of R3 takes 18 minutes. Three seeds of one R3 construct take about 55 minutes, and a target and a decoy about 110 minutes.
+
+**Accuracy against the crystal** (CA RMSD of a group after fitting on HLA chain A):
+
+| Rung | MHC | Peptide | TCR |
+|---|---|---|---|
+| R1 | 0.39 A | 1.83 A | |
+| R2 | 0.73 A | 0.36 A | |
+| R3 | 0.33 A | 0.26 A | 2.4 A |
+
+- The peptide is placed within 0.4 A when beta-2 microglobulin is in the construct (R2, R3) and within 1.8 A when it is not (R1). The 7OW5 platform construct in cell 11 gave 1.9 to 2.2 A, so the platform-only result has now been seen for two peptides and four folds. The screening construct in `SETUP.md` section 2.5 drops beta-2 microglobulin. A platform + beta-2 microglobulin + peptide construct (about 289 residues) has not been folded.
+- The TCR is placed within 2.4 A without an MSA. 14 TCR residues of chain D are unobserved and were folded as a continuous chain; only observed residues are scored.
+- Whether 7OW6 is in the training data of ESMFold2 is not recorded (see the next section). These accuracies may be optimistic for that reason.
+
+**ipSAE (cutoff 10 A), both directions:**
+
+| Rung | MHC to peptide | Peptide to MHC | TCR to pMHC | pMHC to TCR |
+|---|---|---|---|---|
+| R1 | 0.525 | 0.941 | | |
+| R2 | 0.565 | 0.859 | | |
+| R3 | 0.573 | 0.841 | 0.856 | 0.749 |
+
+The two directions of one chain pair differ by 1.1 to 1.8 times. The cause is not tested here. The direction used must be fixed before any hypothesis is run, and every value must state it.
+
+**PAE orientation, second check.** On these three complexes the correlation with the true aligned error is higher for PAE than for PAE transposed (difference +0.166, +0.162, +0.164; rho 0.69 to 0.73 against 0.53 to 0.57; no bootstrap). This agrees with cell 11. The complexes are from one family and one seed, so this is a replication in kind, not an independent test.
+
+Limits: one fold per rung, one seed, one GPU type, one crystal structure family.
+
 ## Training-data contamination
 
 `PROTOCOL.md` §5.2 rule 3: 7OW3–7OW6 are from Poole et al. 2022. Past
