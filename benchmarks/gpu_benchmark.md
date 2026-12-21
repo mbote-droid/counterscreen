@@ -221,11 +221,24 @@ Model `biohub/ESMFold2.1`, `esm` 3.5.1, PyTorch 2.16.0+cu132, Tesla T4 (14.6 GiB
 
 **What the result holds.** `ptm`, `iptm`, a per-token `pae` (179 x 179, 0.25 to 30.25 A, mean |PAE - PAE.T| 3.2 A), `pair_chains_iptm`, `residue_index`, `entity_id`, `plddt`. It holds no PAE logits, so a pTMEnergy for ESMFold2 needs a wrapper like the one in cell 5. The PAE orientation is covered in the next paragraph.
 
-**PAE orientation** (read from sources, not yet confirmed against a structure). Convention used throughout: `PAE[i, j]` is the expected position error of residue `j` when the structures are aligned on residue `i` (rows are the aligned residue, columns the scored residue).
+**PAE orientation** (read from sources, then confirmed against the 7OW5 crystal structure with cell 11). Convention used throughout: `PAE[i, j]` is the expected position error of residue `j` when the structures are aligned on residue `i` (rows are the aligned residue, columns the scored residue).
 - AlphaFold documentation defines PAE as the error at residue X when aligned on residue Y (EMBL-EBI AlphaFold course; AlphaFold Database FAQ). A PAE viewer that documents the AlphaFold 3 file format states `pae[y][x]` is the error at scored residue x for aligned residue y.
 - The author's `ipsae.py` (SHA-256 `10cf9b08c68c91e06cb28526cf2026f47a3980c9048fd3226d13e3304eaf1c27`, 45,140 bytes; same file cell 7 downloads) takes, for a residue `i` of the first chain, the row `pae_matrix[i]` over residues of the second chain (lines 759 and 799), and labels the first chain "AlignChn" and the second "ScoredChn" (line 770). Our `ipsae_directional(pae, asym_id, from_chain, to_chain)` uses the same indexing, and agrees with that script on all 9 Boltz predictions (cell 7), so the Boltz matrix follows this convention.
 - ESMFold2 source (commit `0e49787`, `esm/models/esmfold2/model.py`, `_pair_scores`): `ptm_per_row[i]` is the mean over columns `j` of the per-pair TM term computed from row `i` of the PAE logits, and pTM is the maximum over rows; `iptm_per_row` is the same over columns in other chains; a comment states `chain_tm[c1][:, i]` is the mean over columns `j` in chain `c1`. That is the AlphaFold definition with rows as the aligned residue. No transpose is applied to `pae` between the head and the returned result (`processor.py` passes it through).
-- Not established: the source shows how the scores are reduced, not what the trained head learned. The check that would establish it compares the PAE matrix with the aligned error computed from a prediction and its crystal structure.
+- Check against a crystal structure (cell 11, T4, deterministic mode). Construct: HLA-A*11:01 platform from 7OW5 chain A (179 observed residues of 1 to 180; residue 1 is not observed) plus the wild-type peptide `VVVGAGGVGK` (chain C), 189 residues. For each residue `i` the prediction was fitted to the crystal on the backbone frame of `i` (N, CA, C), and the CA error at every residue `j` gives the true aligned error `E[i, j]`. Spearman correlation with `E` over all off-diagonal pairs, with a bootstrap over residues (1000 draws, 95% interval), was compared for PAE and PAE transposed. The rule was fixed before the run: rows are aligned if the difference is at least 0.05 and its interval is above 0.
+- Result: all three seeds meet the rule.
+
+| Seed | rho, PAE | rho, PAE transposed | Difference (95% interval) | Mean abs gap to E, PAE | Mean abs gap to E, PAE transposed |
+|---|---|---|---|---|---|
+| 101 | 0.667 | 0.549 | +0.118 (0.072 to 0.164) | 1.24 A | 1.77 A |
+| 102 | 0.665 | 0.544 | +0.121 (0.077 to 0.165) | 1.20 A | 1.72 A |
+| 103 | 0.675 | 0.543 | +0.132 (0.083 to 0.177) | 1.25 A | 1.83 A |
+
+- Reading: rows are the aligned residue, as the three sources state. The effect is moderate, because most of the PAE matrix is close to symmetric and both orientations correlate with `E`.
+- Limits: one complex, one crystal structure, one GPU type. The three seeds fold the same input, so they are not independent tests. The bootstrap treats residues as independent, which they are not, so the intervals are narrower than they should be. The margin over the 0.05 threshold is about 0.02 to 0.03 at the lower end of each interval.
+- Accuracy against the crystal on this construct: platform CA RMSD 0.38 to 0.41 A; peptide CA RMSD 1.87 to 2.16 A after fitting on the platform.
+- ipSAE on this real complex (cutoff 10 A): platform to peptide 0.485 to 0.493, peptide to platform 0.921 to 0.925; 2985 to 3007 interface entries are under the cutoff. The two directions differ by about a factor of two, so the direction used must be stated with every ipSAE value. The three-seed spread is small (0.008 and 0.004).
+- Only the printed output of cell 11 is recorded here; the summary file and arrays were not reviewed.
 - A recomputation of iptm from the saved (averaged) PAE with rows aligned gave 0.077 and 0.094 with columns aligned, against the reported 0.1395 (pair values 0.069 and 0.1395). The averaged PAE loses the distribution over bins, so this does not distinguish the two orientations.
 
 **Reproducibility** (cell 10, two sessions). `fold()` applies dropout to the language-model embeddings at inference by default (`lm_dropout=0.3`, seeded). Mean pairwise |dPAE| over the whole matrix, in angstroms:
