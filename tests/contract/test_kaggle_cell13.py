@@ -226,6 +226,20 @@ def residues_of(cell: Any, rows: list[Any]) -> list[dict[str, Any]]:
     return list(cell.parse_residues(writer["write_cif"](rows)))
 
 
+def test_fitted_deviations_give_one_distance_per_residue() -> None:
+    cell = load("cell13_esmfold2_beta2m")
+    rng = np.random.default_rng(2)
+    true = rng.normal(size=(12, 3)) * 5
+    fit = np.arange(12) < 8
+    rest = ~fit
+    moved = true.copy()
+    moved[9] += np.array([3.0, 0.0, 0.0])
+    deviations = cell.fitted_deviations(moved, true, fit, rest)
+    assert deviations.shape == (4,)
+    assert list(np.round(deviations, 6)) == [0.0, 3.0, 0.0, 0.0]
+    assert cell.fitted_rmsd(moved, true, fit, rest) == pytest.approx(1.5)
+
+
 # ------------------------------------------------------------------ the rule
 
 
@@ -321,6 +335,8 @@ def test_cell13_folds_both_constructs_for_every_seed(
         (n, s) for s in (101, 102, 103) for n in ("R1", "R5")
     ]
     assert all(f["status"] == "ok" for f in summary["folds"])
+    assert all(len(f["peptide_deviation"]) == 10 for f in summary["folds"])
+    assert "peptide CA deviation per residue, first to last (A):" in out
     assert summary["gains"] == [pytest.approx(2.0, abs=0.05)] * 3
     assert len(np.load(cell13.ARRAYS).files) == 6
 

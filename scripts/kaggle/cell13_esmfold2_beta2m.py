@@ -17,7 +17,8 @@ peptide if, in every seed, the peptide CA RMSD of R1 exceeds that of R5 by at
 least 0.5 A. If it does in some seeds only, the call is unresolved. The RMSD is
 measured after fitting on the CA atoms of chain A (residues 1 to 180).
 
-The cell also reports seconds, peak GPU memory, ptm, iptm, ipSAE in both
+The cell also prints the CA deviation of each peptide residue, so a register shift
+or one moved end can be told apart, and reports seconds, peak GPU memory, ptm, iptm, ipSAE in both
 directions and the PAE orientation comparison for each fold.
 
 Needs cell 8 first and internet for the crystal (or `7OW6.cif` in the work
@@ -396,13 +397,20 @@ def ipsae_between(pae: np.ndarray, source: np.ndarray, target: np.ndarray) -> tu
     return best, below
 
 
+def fitted_deviations(
+    pred_ca: np.ndarray, true_ca: np.ndarray, fit: np.ndarray, evaluate: np.ndarray
+) -> np.ndarray:
+    """CA distance of each residue in `evaluate` after fitting on the CA atoms in `fit`."""
+    rotation, shift = kabsch(pred_ca[fit], true_ca[fit])
+    moved = pred_ca @ rotation.T + shift
+    return np.asarray(np.linalg.norm(moved[evaluate] - true_ca[evaluate], axis=1))
+
+
 def fitted_rmsd(
     pred_ca: np.ndarray, true_ca: np.ndarray, fit: np.ndarray, evaluate: np.ndarray
 ) -> float:
     """CA RMSD over `evaluate` after fitting on the CA atoms in `fit`."""
-    rotation, shift = kabsch(pred_ca[fit], true_ca[fit])
-    moved = pred_ca @ rotation.T + shift
-    delta = np.linalg.norm(moved[evaluate] - true_ca[evaluate], axis=1)
+    delta = fitted_deviations(pred_ca, true_ca, fit, evaluate)
     return float(math.sqrt(np.mean(delta**2)))
 
 
@@ -435,6 +443,10 @@ def analyse_rung(rung: dict[str, Any], pae: np.ndarray, cif: str) -> dict[str, A
         "residues": len(sequence),
         "mhc_ca_rmsd": fitted_rmsd(pred_ca, true_ca, g["chain_a"], g["mhc"]),
         "peptide_ca_rmsd": fitted_rmsd(pred_ca, true_ca, g["chain_a"], g["peptide"]),
+        "peptide_deviation": [
+            round(float(d), 2)
+            for d in fitted_deviations(pred_ca, true_ca, g["chain_a"], g["peptide"])
+        ],
         "orientation": orientation_difference(pae, aligned_error(pred_frames, true_frames)),
     }
     info["ipsae_mhc_to_peptide"], _ = ipsae_between(pae, g["mhc"], g["peptide"])
@@ -577,6 +589,8 @@ def verdict(summary: dict[str, Any]) -> list[str]:
             f"   ptm {r['ptm']:.3f}, iptm {r['iptm']:.3f}; CA RMSD after fitting on chain A: "
             f"MHC {r['mhc_ca_rmsd']:.2f} A, peptide {r['peptide_ca_rmsd']:.2f} A"
         )
+        deviations = " ".join(f"{d:.1f}" for d in r["peptide_deviation"])
+        lines.append(f"   peptide CA deviation per residue, first to last (A): {deviations}")
         lines.append(
             f"   ipSAE MHC to peptide {r['ipsae_mhc_to_peptide']:.3f}, "
             f"peptide to MHC {r['ipsae_peptide_to_mhc']:.3f}; "
