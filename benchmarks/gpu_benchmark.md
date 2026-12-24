@@ -321,7 +321,21 @@ Call: unresolved. One seed passes the rule; two do not.
 - Cost: R5 takes 211 s and 8.0 GiB, against 86 s and 7.5 GiB for R1.
 - The platform MHC CA RMSD is 0.35 to 0.39 A for R1 and 0.48 to 0.66 A for R5.
 - PAE orientation (no bootstrap): the difference in rho between PAE and PAE transposed is +0.16 to +0.17 for R1 and +0.15 to +0.17 for R5. This agrees with cells 11 and 12.
-- Why the peptide sits at 1.6 A in two R5 folds is not known. Per-residue deviations were not recorded.
+- Per-residue CA deviation of the peptide (A, after fitting on chain A), residues 1 to 10 of `VVVGADGVGK`:
+
+| Fold | 1 | 2 | 3 | 4 | 5 | 6 (D) | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| R1 seed 101 | 0.4 | 0.1 | 0.3 | 1.0 | 1.5 | 4.0 | 3.5 | 1.2 | 0.9 | 0.2 |
+| R1 seed 102 | 0.4 | 0.1 | 0.3 | 0.9 | 1.7 | 4.2 | 2.7 | 0.9 | 0.9 | 0.3 |
+| R1 seed 103 | 0.4 | 0.1 | 0.3 | 0.9 | 1.8 | 3.9 | 2.7 | 0.8 | 1.0 | 0.3 |
+| R5 seed 101 | 0.3 | 0.1 | 0.3 | 1.0 | 1.9 | 3.5 | 2.7 | 1.0 | 0.8 | 0.3 |
+| R5 seed 102 | 0.2 | 0.1 | 0.2 | 0.3 | 0.3 | 0.4 | 0.4 | 0.3 | 0.8 | 0.3 |
+| R5 seed 103 | 0.2 | 0.1 | 0.2 | 0.8 | 1.7 | 3.5 | 2.6 | 0.9 | 0.9 | 0.3 |
+
+- The two ends of the peptide are placed within 0.4 A in every fold. The poor placements differ from the crystal in the middle, at residues 5 to 7, by 1.5 to 4.2 A, with the largest deviation at residue 6. Residue 6 is the aspartate of the G12D mutation. This is a local displacement of the central segment, not a register shift or a flipped end.
+- The same pattern appears in all three R1 folds and in two of three R5 folds. The model therefore has two outcomes for this segment: one close to the crystal (R5 seed 102) and one displaced.
+- The crystal is a TCR-bound structure. Whether the displaced outcome is an error or a different conformation of the free pMHC is not tested here.
+- Cell 13 was run twice in separate sessions. Every RMSD, ptm, iptm, ipSAE and rho value was identical; seconds differed (R1 80 to 86 s, R5 195 and 211 s).
 
 Limits: one crystal structure, three seeds, one GPU type. Training-data overlap of 7OW6 is not recorded.
 
