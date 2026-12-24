@@ -285,7 +285,7 @@ R4 failed while allocating 644 MiB with 13.12 GiB already allocated by PyTorch.
 | R2 | 0.73 A | 0.36 A | |
 | R3 | 0.33 A | 0.26 A | 2.4 A |
 
-- The peptide is placed within 0.4 A when beta-2 microglobulin is in the construct (R2, R3) and within 1.8 A when it is not (R1). The 7OW5 platform construct in cell 11 gave 1.9 to 2.2 A, so the platform-only result has now been seen for two peptides and four folds. The screening construct in `SETUP.md` section 2.5 drops beta-2 microglobulin. A platform + beta-2 microglobulin + peptide construct (about 289 residues) has not been folded.
+- In these single folds the peptide was placed within 0.4 A with beta-2 microglobulin in the construct (R2, R3) and within 1.8 A without it (R1). The 7OW5 platform construct in cell 11 gave 1.9 to 2.2 A. The `SETUP.md` section 2.5 screening construct drops beta-2 microglobulin. Cell 13 repeated the comparison with three seeds; the result is in the next section and does not support a consistent gain.
 - The TCR is placed within 2.4 A without an MSA. 14 TCR residues of chain D are unobserved and were folded as a continuous chain; only observed residues are scored.
 - Whether 7OW6 is in the training data of ESMFold2 is not recorded (see the next section). These accuracies may be optimistic for that reason.
 
@@ -302,6 +302,28 @@ The two directions of one chain pair differ by 1.1 to 1.8 times. The cause is no
 **PAE orientation, second check.** On these three complexes the correlation with the true aligned error is higher for PAE than for PAE transposed (difference +0.166, +0.162, +0.164; rho 0.69 to 0.73 against 0.53 to 0.57; no bootstrap). This agrees with cell 11. The complexes are from one family and one seed, so this is a replication in kind, not an independent test.
 
 Limits: one fold per rung, one seed, one GPU type, one crystal structure family.
+
+## Beta-2 microglobulin and the peptide (cell 13)
+
+Constructs from the 7OW6 crystal structure, folded on a T4 (Tesla T4) with seeds 101, 102 and 103, 20 loops, 100 sampling steps, PyTorch deterministic mode. R1 is the platform (chain A, residues 1 to 180) + peptide, 190 residues. R5 adds beta-2 microglobulin (chain B), 289 residues. The rule was fixed before the run: beta-2 microglobulin matters if the peptide CA RMSD of R1 exceeds that of R5 by at least 0.5 A in every seed. Only the printed output of the run is recorded here.
+
+| Seed | Peptide CA RMSD, R1 | Peptide CA RMSD, R5 | Gain | ipSAE peptide to MHC, R1 / R5 | ipSAE MHC to peptide, R1 / R5 |
+|---|---|---|---|---|---|
+| 101 | 1.83 A | 1.61 A | +0.22 A | 0.941 / 0.932 | 0.525 / 0.594 |
+| 102 | 1.74 A | 0.38 A | +1.36 A | 0.941 / 0.923 | 0.527 / 0.641 |
+| 103 | 1.68 A | 1.57 A | +0.11 A | 0.940 / 0.932 | 0.532 / 0.589 |
+
+Call: unresolved. One seed passes the rule; two do not.
+
+- R1 is stable and biased. The peptide RMSD is 1.68 to 1.83 A in all three seeds here, and 1.9 to 2.2 A for the 7OW5 platform construct in cell 11.
+- R5 is bimodal. One fold places the peptide within 0.4 A (seed 102) and two place it at about 1.6 A. With cell 12, five folds that contain beta-2 microglobulin give 0.26, 0.36, 0.38, 1.57 and 1.61 A. Those five are three constructs, so they are not repeats of one condition.
+- The model's confidence does not tell the two modes apart. ptm and iptm are 0.969 and 0.966 in all three R5 folds. ipSAE peptide to MHC is lowest (0.923) for the fold with the best peptide placement. ipSAE MHC to peptide is highest (0.641) for that fold. Three folds are too few to conclude anything about either direction.
+- Cost: R5 takes 211 s and 8.0 GiB, against 86 s and 7.5 GiB for R1.
+- The platform MHC CA RMSD is 0.35 to 0.39 A for R1 and 0.48 to 0.66 A for R5.
+- PAE orientation (no bootstrap): the difference in rho between PAE and PAE transposed is +0.16 to +0.17 for R1 and +0.15 to +0.17 for R5. This agrees with cells 11 and 12.
+- Why the peptide sits at 1.6 A in two R5 folds is not known. Per-residue deviations were not recorded.
+
+Limits: one crystal structure, three seeds, one GPU type. Training-data overlap of 7OW6 is not recorded.
 
 ## Training-data contamination
 
