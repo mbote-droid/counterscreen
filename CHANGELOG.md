@@ -11,6 +11,7 @@ git log and `PREREGISTRATION.md` amendments.
 ## [Unreleased]
 
 ### Added
+- Amendment A16: handles peptide residues missing in the free pMHC crystals. 7OW4 (G12D) has no coordinates for residues 5 and 6 in any copy, and two of four 7OW3 copies lack residues 5 to 7. The G12D arm is not testable; the decision uses the five wild-type folds with thresholds scaled from A15. Registered before any prediction was compared with the free crystals.
 - Kaggle cell 15: compares the cell 14 constructs (seeds 101 to 105, both peptides) with the free pMHC crystals 7OW4 and 7OW3, which hold no TCR. Reports the displaced folds against the closest crystal copy and the spread between copies, and applies the rule registered in amendment A15. Not yet run on Kaggle.
 - Amendment A15: registers the ipSAE direction rule (larger of the two directions as the primary score, both reported) and the rule for the screening construct (a comparison with the free pMHC crystals 7OW3 and 7OW4, with fixed thresholds). Registered before the comparison exists.
 - GPU benchmark sheet: cell 14 result. Peptide displacement at residues 5 to 7 in ESMFold2 is the same for G12D (4 of 5 folds) and wild type (5 of 5); by the fixed rule it does not depend on the peptide, at the edge of the rule. The pMHC-only ipSAE noise floor is recorded for both directions, with the limits (n = 5, one-residue construct length difference, possible TCR-bound crystals).
