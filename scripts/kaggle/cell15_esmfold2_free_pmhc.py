@@ -5,36 +5,44 @@ the TCR-bound crystals 7OW6 (G12D) and 7OW5 (wild type). Residues 5 to 7 of the
 peptide sat 1.5 to 4.2 A from those crystals in 9 of 10 folds. Both crystals
 hold a TCR, so that position may be a real free-state shape and not an error.
 This cell compares the same predictions with free pMHC crystals that hold no
-TCR: 7OW4 (G12D) and 7OW3 (wild type), which have several copies of the
-complex each.
+TCR: 7OW4 (G12D) and 7OW3 (wild type), which have four copies of the complex
+each.
 
 Constructs and seeds are those of cell 14: HLA platform (chain A, residues 1 to
 180) + peptide (chain C) from 7OW6 and 7OW5, seeds 101 to 105, 20 loops, 100
 sampling steps, PyTorch deterministic mode. Folds are reproducible across
 sessions in deterministic mode, so these folds equal the cell 14 folds.
 
-Each prediction is fitted on the platform CA atoms shared with a crystal copy
-(same residue number and residue type) and compared with that copy over the ten
-peptide residues. A prediction is displaced if the largest CA deviation over
-peptide residues 5 to 7 from the closest copy is above 2.0 A. The closest copy
-is the one with the smallest such deviation.
+Missing residues (amendment A16). A residue is recorded when the crystal file
+holds a CA atom for it. In 7OW4 residues 5 and 6 are missing in all four
+copies; in 7OW3 two copies lack residues 5 to 7. A copy is usable only if
+residues 5, 6 and 7 are all recorded. Each prediction is fitted on the platform
+CA atoms shared with a copy (same residue number and residue type) and compared
+with that copy over the recorded peptide residues. A wild-type fold is displaced
+if the largest CA deviation over residues 5 to 7 from the closest usable copy is
+above 2.0 A.
 
-Rule, from amendment A15 and fixed before the run. The copy spread is the
-largest deviation at residues 5 to 7 between any two copies of one crystal,
-after fitting on the shared platform. Let n be the number of displaced folds
-out of ten.
-- If the copy spread is above 2.0 A, or a fold did not finish: case 3.
-- n at most 2: case 1. The displacement is a TCR-bound shape, not an error.
-  Platform-only is kept.
-- n at least 8: case 2. The model is wrong at residue 6 in the free state too.
-  Platform-only is compared with platform + beta-2 microglobulin next.
+Rule, from amendments A15 and A16 and fixed before the run. The G12D arm has no
+usable copy, so it is not testable and is not counted. The decision uses the
+five wild-type folds. The copy spread is the largest deviation at residues 5 to
+7 between any two usable copies, after fitting on the shared platform.
+- Fewer than two usable wild-type copies, a spread above 2.0 A, or a wild-type
+  fold that did not finish: case 3.
+- At most 1 of 5 wild-type folds displaced: case 1. The displacement is a
+  TCR-bound shape, not an error. Platform-only is kept.
+- At least 4 of 5 displaced: case 2. The model is wrong at residue 6 in the free
+  state too. Platform-only is compared with platform + beta-2 microglobulin next.
 - Anything else: case 3, unresolved. Platform-only is kept and the limit is
   stated.
 
-Needs cell 8 first and internet for the four crystals (or `7OW6.cif`,
-`7OW5.cif`, `7OW4.cif`, `7OW3.cif` in the work folder). Accelerator **on**.
-About 20 minutes on a T4 after the model loads. Writes `esm_free.json` in
-`/kaggle/working/esmfold2`.
+Reported, not part of the rule: the recorded residues, B-factor and occupancy
+of every peptide copy next to the platform mean, and a comparison with free
+10-mer structures of other KRAS G12 variants (8K4T, 8K4V, 8K50, 9WVE, 9WVF).
+Those use the backbone only; the residue-6 side chain differs.
+
+Needs cell 8 first and internet for the crystals (or the `.cif` files in the
+work folder). Accelerator **on**. About 20 minutes on a T4 after the model
+loads. Writes `esm_free.json` in `/kaggle/working/esmfold2`.
 """
 
 import itertools
@@ -65,8 +73,17 @@ PLATFORM_LAST = 180
 SEGMENT = slice(4, 7)
 DISPLACED_ABOVE = 2.0
 SPREAD_LIMIT = 2.0
-KEPT_AT_MOST = 2
-TEST_AT_LEAST = 8
+KEPT_AT_MOST = 1
+TEST_AT_LEAST = 4
+SUPPLEMENTARY = {
+    "8K4T": "G12C",
+    "8K4V": "G12R",
+    "8K50": "G12V",
+    "9WVE": "G12A",
+    "9WVF": "G12S",
+}
+PEPTIDE_LENGTH = 10
+MIN_PEPTIDE_RESIDUES = 3
 MIN_HEAVY = 150
 MIN_COPIES = 2
 MIN_SHARED = 0.9
@@ -97,6 +114,14 @@ THREE_TO_ONE = {
 
 class StructureError(ValueError):
     """The crystal or the prediction cannot be used as described."""
+
+
+def _number(value: str | None) -> float:
+    """Return a float from a file field, or NaN when it is absent or not a number."""
+    try:
+        return float(value) if value is not None else math.nan
+    except ValueError:
+        return math.nan
 
 
 def parse_residues(text: str) -> list[dict[str, Any]]:
@@ -138,11 +163,20 @@ def parse_residues(text: str) -> list[dict[str, Any]]:
         this_key = (chain, number, icode)
         if this_key != key:
             residues.append(
-                {"chain": chain, "number": int(number), "name": row["label_comp_id"], "atoms": {}}
+                {
+                    "chain": chain,
+                    "number": int(number),
+                    "name": row["label_comp_id"],
+                    "atoms": {},
+                    "b": {},
+                    "occ": {},
+                }
             )
             key = this_key
         xyz = [float(row["Cartn_x"]), float(row["Cartn_y"]), float(row["Cartn_z"])]
         residues[-1]["atoms"][atom] = np.array(xyz)
+        residues[-1]["b"][atom] = _number(row.get("B_iso_or_equiv"))
+        residues[-1]["occ"][atom] = _number(row.get("occupancy"))
     return residues
 
 
@@ -300,59 +334,104 @@ def build_construct(residues: list[dict[str, Any]], which: str) -> dict[str, Any
 # ------------------------------------------------------------ the free copies
 
 
-def find_copies(
-    residues: list[dict[str, Any]], which: str
-) -> tuple[list[dict[str, Any]], list[str]]:
-    """Return the usable copies of a free pMHC crystal, and notes on skipped ones.
+def is_peptide_chain(residues: list[dict[str, Any]], expected: str, skip: tuple[int, ...]) -> bool:
+    """Return whether a chain is a peptide: short, numbered 1 to 10, matching `expected`."""
+    if not MIN_PEPTIDE_RESIDUES <= len(residues) <= PEPTIDE_LENGTH + 2:
+        return False
+    for r in residues:
+        number = r["number"]
+        if not 1 <= number <= len(expected):
+            return False
+        if number not in skip and THREE_TO_ONE.get(r["name"], "X") != expected[number - 1]:
+            return False
+    return True
 
-    A peptide chain is one whose sequence reads the expected peptide. Its heavy
-    chain is the long chain with the most CA atoms within 8 A of it. Raises
-    StructureError when no peptide or heavy chain exists or two peptide chains
-    claim one heavy chain.
+
+def recorded_text(numbers: list[int]) -> str:
+    """Residue numbers as ranges, for example `1-4, 7-10`."""
+    runs = []
+    for _key, group in itertools.groupby(enumerate(numbers), lambda pair: pair[1] - pair[0]):
+        run = [n for _i, n in group]
+        runs.append(f"{run[0]}-{run[-1]}" if len(run) > 1 else str(run[0]))
+    return ", ".join(runs) or "none"
+
+
+def find_copies(
+    residues: list[dict[str, Any]], label: str, expected: str, skip: tuple[int, ...] = ()
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """Return every copy of a free pMHC crystal, and notes.
+
+    A peptide chain is a short chain that matches `expected` at the residue
+    numbers it records (except the numbers in `skip`). Its heavy chain is the
+    long chain with the most CA atoms within 8 A of it. A copy is usable if CA
+    atoms of peptide residues 5, 6 and 7 are all recorded. Raises StructureError
+    when no peptide or heavy chain exists or two peptide chains claim one heavy
+    chain.
     """
     by_chain: dict[str, list[dict[str, Any]]] = {}
     for residue in residues:
         by_chain.setdefault(str(residue["chain"]), []).append(residue)
-    peptides = [c for c, rs in by_chain.items() if one_letter(rs) == PEPTIDES[which]]
+    peptides = [c for c, rs in by_chain.items() if is_peptide_chain(rs, expected, skip)]
     heavies = [c for c, rs in by_chain.items() if len(rs) >= MIN_HEAVY]
     if not peptides:
-        msg = f"no chain of {FREE[which]} reads {PEPTIDES[which]}; chains: {sorted(by_chain)}"
+        msg = f"no chain of {label} matches the peptide {expected}; chains: {sorted(by_chain)}"
         raise StructureError(msg)
     if not heavies:
-        msg = f"no chain of {FREE[which]} has {MIN_HEAVY} residues or more"
+        msg = f"no chain of {label} has {MIN_HEAVY} residues or more"
         raise StructureError(msg)
     copies: list[dict[str, Any]] = []
     notes: list[str] = []
     claimed: dict[str, str] = {}
     for chain in peptides:
-        if any("CA" not in r["atoms"] for r in by_chain[chain]):
-            notes.append(f"peptide chain {chain} of {FREE[which]} has no CA atoms; skipped")
-            continue
-        peptide = np.array([r["atoms"]["CA"] for r in by_chain[chain]])
+        peptide = np.full((len(expected), 3), np.nan)
+        bfactor = np.full(len(expected), np.nan)
+        occupancy = math.nan
+        for r in by_chain[chain]:
+            if "CA" not in r["atoms"]:
+                notes.append(f"{label} peptide chain {chain} residue {r['number']} has no CA atom")
+                continue
+            peptide[r["number"] - 1] = r["atoms"]["CA"]
+            bfactor[r["number"] - 1] = r["b"].get("CA", math.nan)
+            occupancy = np.nanmin([occupancy, *r["occ"].values()])
+        recorded = ~np.isnan(peptide[:, 0])
         best, best_count = "", 0
         for heavy in heavies:
             ca = np.array([r["atoms"]["CA"] for r in by_chain[heavy] if "CA" in r["atoms"]])
-            distance = np.linalg.norm(peptide[:, None, :] - ca[None, :, :], axis=2)
+            distance = np.linalg.norm(peptide[recorded][:, None, :] - ca[None, :, :], axis=2)
             count = int((distance < CONTACT).sum())
             if count > best_count:
                 best, best_count = heavy, count
         if not best:
-            msg = f"peptide chain {chain} of {FREE[which]} touches no heavy chain"
+            msg = f"peptide chain {chain} of {label} touches no heavy chain"
             raise StructureError(msg)
         if best in claimed:
             msg = (
-                f"heavy chain {best} of {FREE[which]} is claimed by peptide chains "
+                f"heavy chain {best} of {label} is claimed by peptide chains "
                 f"{claimed[best]} and {chain}"
             )
             raise StructureError(msg)
         claimed[best] = chain
+        platform = [
+            r for r in by_chain[best] if r["number"] <= PLATFORM_LAST and "CA" in r["atoms"]
+        ]
         heavy_ca = {
-            r["number"]: (THREE_TO_ONE.get(r["name"], "X"), r["atoms"]["CA"])
-            for r in by_chain[best]
-            if r["number"] <= PLATFORM_LAST and "CA" in r["atoms"]
+            r["number"]: (THREE_TO_ONE.get(r["name"], "X"), r["atoms"]["CA"]) for r in platform
         }
+        platform_values = [r["b"].get("CA", math.nan) for r in platform]
+        platform_values = [v for v in platform_values if not math.isnan(v)]
+        platform_b = float(np.mean(platform_values)) if platform_values else math.nan
         copies.append(
-            {"heavy_chain": best, "peptide_chain": chain, "heavy": heavy_ca, "peptide": peptide}
+            {
+                "heavy_chain": best,
+                "peptide_chain": chain,
+                "heavy": heavy_ca,
+                "peptide": peptide,
+                "recorded": [int(n) + 1 for n in np.flatnonzero(recorded)],
+                "usable": bool(recorded[SEGMENT].all()),
+                "bfactor": bfactor,
+                "platform_b": platform_b,
+                "occupancy": float(occupancy),
+            }
         )
     return copies, notes
 
@@ -360,7 +439,10 @@ def find_copies(
 def copy_deviation(
     construct: dict[str, Any], pred_ca: np.ndarray, copy: dict[str, Any]
 ) -> np.ndarray:
-    """CA distance of each peptide residue from one crystal copy, fitted on the platform."""
+    """CA distance of each peptide residue from one copy, fitted on the platform.
+
+    Residues the copy does not record are NaN.
+    """
     platform = construct["chain_data"][0]["residues"]
     shared = [
         i
@@ -380,16 +462,14 @@ def copy_deviation(
     return np.asarray(np.linalg.norm(moved - copy["peptide"], axis=1))
 
 
-def copy_spread(copies: list[dict[str, Any]], which: str) -> float:
-    """Largest deviation at residues 5 to 7 between any two copies of one crystal.
+def copy_spread(copies: list[dict[str, Any]]) -> float:
+    """Largest deviation at residues 5 to 7 between any two usable copies.
 
-    Raises StructureError when fewer than two copies are usable.
+    Zero when fewer than two copies are usable (the rule treats that as case 3).
     """
-    if len(copies) < MIN_COPIES:
-        msg = f"only {len(copies)} usable copies in {FREE[which]}; at least {MIN_COPIES} needed"
-        raise StructureError(msg)
+    usable = [c for c in copies if c["usable"]]
     worst = 0.0
-    for a, b in itertools.combinations(copies, 2):
+    for a, b in itertools.combinations(usable, 2):
         shared = [n for n in a["heavy"] if n in b["heavy"] and a["heavy"][n][0] == b["heavy"][n][0]]
         if not shared or len(shared) < MIN_SHARED * min(len(a["heavy"]), len(b["heavy"])):
             msg = (
@@ -406,8 +486,40 @@ def copy_spread(copies: list[dict[str, Any]], which: str) -> float:
     return worst
 
 
+def best_per_residue(deviations: np.ndarray) -> list[float | None]:
+    """For each peptide residue the smallest deviation over copies that record it."""
+    out: list[float | None] = []
+    for column in deviations.T:
+        values = column[~np.isnan(column)]
+        out.append(round(float(values.min()), 2) if values.size else None)
+    return out
+
+
+def closest_usable(deviations: np.ndarray, copies: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Return the usable copy with the smallest largest deviation at residues 5 to 7, or None."""
+    usable = [i for i, c in enumerate(copies) if c["usable"]]
+    if not usable:
+        return None
+    segment = deviations[usable][:, SEGMENT].max(axis=1)
+    k = int(np.argmin(segment))
+    best = deviations[usable[k]]
+    recorded = best[~np.isnan(best)]
+    return {
+        "closest_copy": copies[usable[k]]["heavy_chain"],
+        "segment_max_per_copy": {
+            copies[i]["heavy_chain"]: round(float(m), 2)
+            for i, m in zip(usable, segment, strict=True)
+        },
+        "peptide_ca_rmsd": float(math.sqrt(np.mean(recorded**2))),
+        "displaced": bool(segment[k] > DISPLACED_ABOVE),
+    }
+
+
 def analyse_fold(
-    construct: dict[str, Any], cif: str, copies: list[dict[str, Any]]
+    construct: dict[str, Any],
+    cif: str,
+    copies: list[dict[str, Any]],
+    extras: dict[str, list[dict[str, Any]]],
 ) -> dict[str, Any]:
     """Compare one prediction with every copy. Raises StructureError on a mismatch."""
     predicted = parse_residues(cif)
@@ -422,20 +534,21 @@ def analyse_fold(
         msg = f"{construct['name']}: predicted residues do not follow the construct sequence"
         raise StructureError(msg)
     pred_ca = np.array([r["atoms"]["CA"] for r in predicted])
-    per_copy = np.array([copy_deviation(construct, pred_ca, c) for c in copies])
-    segment_max = per_copy[:, SEGMENT].max(axis=1)
-    closest = int(np.argmin(segment_max))
-    deviation = per_copy[closest]
-    return {
+    deviations = np.array([copy_deviation(construct, pred_ca, c) for c in copies])
+    info: dict[str, Any] = {
         "residues": len(sequence),
-        "closest_copy": copies[closest]["heavy_chain"],
-        "segment_max_per_copy": {
-            c["heavy_chain"]: round(float(m), 2) for c, m in zip(copies, segment_max, strict=True)
-        },
-        "peptide_deviation": [round(float(d), 2) for d in deviation],
-        "peptide_ca_rmsd": float(math.sqrt(np.mean(deviation**2))),
-        "displaced": bool(segment_max[closest] > DISPLACED_ABOVE),
+        "recorded_deviation": best_per_residue(deviations),
+        "closest_copy": None,
+        "segment_max_per_copy": {},
+        "peptide_ca_rmsd": None,
+        "displaced": None,
     }
+    info.update(closest_usable(deviations, copies) or {})
+    info["supplementary"] = {}
+    for pdb, other in extras.items():
+        other_dev = np.array([copy_deviation(construct, pred_ca, c) for c in other])
+        info["supplementary"][pdb] = closest_usable(other_dev, other)
+    return info
 
 
 class Stop(Exception):  # noqa: N818
@@ -501,6 +614,7 @@ def compare_folds(
     fold_info: dict[str, Any],
     constructs: list[dict[str, Any]],
     copies: dict[str, list[dict[str, Any]]],
+    extras: dict[str, list[dict[str, Any]]],
 ) -> list[dict[str, Any]]:
     """Merge each fold result with its comparison to the free copies, or raise Stop."""
     rows: list[dict[str, Any]] = []
@@ -522,7 +636,7 @@ def compare_folds(
             else:
                 cif = (WORK / f"esm_free_{key}.cif").read_text(encoding="utf-8")
                 try:
-                    row.update(analyse_fold(construct, cif, copies[construct["name"]]))
+                    row.update(analyse_fold(construct, cif, copies[construct["name"]], extras))
                 except StructureError as exc:
                     raise Stop(MISMATCH, f"Prediction not comparable: {exc}") from None
                 row.update({k: result[k] for k in ("seconds", "peak_gib", "ptm", "iptm")})
@@ -534,61 +648,101 @@ def compare_folds(
 
 
 def displaced_counts(rows: list[dict[str, Any]]) -> dict[str, tuple[int, int]]:
-    """Return (displaced folds, finished folds) for the target, the decoy and both."""
+    """Return (displaced folds, folds with a usable reference) for the target and the decoy."""
     out = {}
-    for label, names in (("T", "T"), ("D", "D"), ("all", "TD")):
-        done = [r for r in rows if r["name"] in names and r["status"] == "ok"]
-        out[label] = (sum(1 for r in done if r["displaced"]), len(done))
+    for which in ("T", "D"):
+        tested = [r for r in rows if r["name"] == which and r.get("displaced") is not None]
+        out[which] = (sum(1 for r in tested if r["displaced"]), len(tested))
     return out
 
 
-def construct_call(rows: list[dict[str, Any]], spread: float) -> dict[str, Any]:
-    """Return the case (1, 2 or 3) and its reason, by the rule in the docstring."""
-    if any(r["status"] != "ok" for r in rows):
-        return {"case": 3, "reason": "not every fold finished"}
+def construct_call(rows: list[dict[str, Any]], spread: float, usable: int) -> dict[str, Any]:
+    """Return the case (1, 2 or 3) and its reason, by the rule in the docstring.
+
+    `usable` is the number of usable wild-type copies. Only wild-type folds count.
+    """
+    decoy = [r for r in rows if r["name"] == "D"]
+    if usable < MIN_COPIES:
+        return {"case": 3, "reason": f"only {usable} usable wild-type copies"}
+    if any(r["status"] != "ok" for r in decoy):
+        return {"case": 3, "reason": "not every wild-type fold finished"}
     if spread > SPREAD_LIMIT:
         reason = f"the copy spread {spread:.2f} A is above {SPREAD_LIMIT} A"
         return {"case": 3, "reason": reason}
-    displaced = displaced_counts(rows)["all"][0]
+    displaced = sum(1 for r in decoy if r["displaced"])
+    reason = f"{displaced} of {len(decoy)} wild-type folds displaced"
     if displaced <= KEPT_AT_MOST:
-        return {"case": 1, "reason": f"{displaced} of {len(rows)} folds displaced"}
+        return {"case": 1, "reason": reason}
     if displaced >= TEST_AT_LEAST:
-        return {"case": 2, "reason": f"{displaced} of {len(rows)} folds displaced"}
-    return {"case": 3, "reason": f"{displaced} of {len(rows)} folds displaced"}
+        return {"case": 2, "reason": reason}
+    return {"case": 3, "reason": reason}
+
+
+def numbers_text(values: list[float | None], digits: int = 1) -> str:
+    """Values to a fixed number of decimals, with `-` where nothing is recorded."""
+    return " ".join("-" if v is None or math.isnan(v) else f"{v:.{digits}f}" for v in values)
+
+
+def crystal_lines(which: str, info: dict[str, Any]) -> list[str]:
+    """Lines that describe the copies of one free crystal."""
+    usable = sum(1 for c in info["copies"] if c["usable"])
+    spread = f"{info['spread']:.2f} A" if usable >= MIN_COPIES else "not defined"
+    lines = [
+        (
+            f"{info['pdb_id']} ({LABELS[which]}): {len(info['copies'])} copies, {usable} usable "
+            f"(residues 5 to 7 all recorded); copy spread {spread}"
+        )
+    ]
+    for c in info["copies"]:
+        lines.append(
+            f"   copy {c['heavy_chain']}/{c['peptide_chain']}: peptide residues recorded "
+            f"{recorded_text(c['recorded'])}; usable {'yes' if c['usable'] else 'no'}"
+        )
+        lines.append(
+            f"      CA B-factor per residue (A^2): {numbers_text(c['bfactor'])}; "
+            f"platform mean {c['platform_b']:.1f}; lowest occupancy {c['occupancy']:.2f}"
+        )
+    lines.extend(f"   {note}" for note in info["notes"])
+    return lines
 
 
 def verdict(summary: dict[str, Any]) -> list[str]:
     """Return the lines that state what the run showed."""
     lines = [f"GPU: {summary.get('gpu', '?')}; seeds {SEEDS}"]
     for which, info in summary["crystals"].items():
-        chains = ", ".join(f"{c['heavy_chain']}/{c['peptide_chain']}" for c in info["copies"])
-        lines.append(
-            f"{info['pdb_id']} ({LABELS[which]}): {len(info['copies'])} copies "
-            f"(heavy/peptide chains {chains}); copy spread {info['spread']:.2f} A"
-        )
-        lines.extend(f"   {note}" for note in info["notes"])
+        lines.extend(crystal_lines(which, info))
     for r in summary["folds"]:
         head = f"{r['label']} {r['pdb_id']} seed {r['seed']}"
         if r["status"] != "ok":
             detail = f": {r['error']}" if r.get("error") else ""
             lines.append(f"{head}: {r['status']}{detail}")
             continue
-        state = "displaced" if r["displaced"] else "free-crystal-like"
-        deviations = " ".join(f"{d:.1f}" for d in r["peptide_deviation"])
+        if r["displaced"] is None:
+            state = "not testable: no usable copy"
+            lines.append(
+                f"{head}: {r['seconds']:.0f} s; {state}; ptm {r['ptm']:.3f}, iptm {r['iptm']:.3f}"
+            )
+        else:
+            state = "displaced" if r["displaced"] else "free-crystal-like"
+            lines.append(
+                f"{head}: {r['seconds']:.0f} s; closest copy {r['closest_copy']}, "
+                f"peptide CA RMSD {r['peptide_ca_rmsd']:.2f} A ({state}); "
+                f"ptm {r['ptm']:.3f}, iptm {r['iptm']:.3f}"
+            )
         lines.append(
-            f"{head}: {r['seconds']:.0f} s; closest copy {r['closest_copy']}, "
-            f"peptide CA RMSD {r['peptide_ca_rmsd']:.2f} A ({state}); "
-            f"ptm {r['ptm']:.3f}, iptm {r['iptm']:.3f}"
+            "   CA deviation per residue, smallest over copies that record it (A): "
+            + numbers_text(r["recorded_deviation"])
         )
-        lines.append(f"   peptide CA deviation per residue from the closest copy (A): {deviations}")
-        per_copy = ", ".join(f"{c} {m:.1f}" for c, m in r["segment_max_per_copy"].items())
-        lines.append(f"   largest deviation at residues 5 to 7 per copy (A): {per_copy}")
+        if r["segment_max_per_copy"]:
+            per_copy = ", ".join(f"{c} {m:.1f}" for c, m in r["segment_max_per_copy"].items())
+            lines.append(f"   largest deviation at residues 5 to 7 per usable copy (A): {per_copy}")
     counts = summary["displaced"]
+    target = "not testable" if not counts["T"][1] else f"{counts['T'][0]} of {counts['T'][1]}"
     lines.append(
-        f"Displaced folds: {counts['all'][0]} of {counts['all'][1]} "
-        f"(target {counts['T'][0]} of {counts['T'][1]}, decoy {counts['D'][0]} of {counts['D'][1]})"
+        f"Wild-type folds displaced: {counts['D'][0]} of {counts['D'][1]}. G12D folds: {target}"
     )
-    lines.append(f"Copy spread (largest over both crystals): {summary['spread']:.2f} A")
+    lines.append(f"Copy spread, wild type: {summary['spread']:.2f} A")
+    lines.extend(supplementary_lines(summary))
     call = summary["call"]
     meaning = {
         1: "The displacement is a TCR-bound shape, not an error. Platform-only is kept.",
@@ -600,6 +754,82 @@ def verdict(summary: dict[str, Any]) -> list[str]:
     }[call["case"]]
     lines.append(f"Overall: case {call['case']} ({call['reason']}). {meaning}")
     return lines
+
+
+def supplementary_lines(summary: dict[str, Any]) -> list[str]:
+    """Report-only lines for the free 10-mer structures of other G12 variants."""
+    lines = ["Other free 10-mer structures (backbone only, report only, not part of the rule):"]
+    for pdb, info in summary["supplementary"].items():
+        head = f"   {pdb} ({info['variant']}): "
+        if not info["usable"]:
+            lines.append(head + info["note"])
+            continue
+        parts = []
+        for which, name in (("T", "G12D"), ("D", "wild-type")):
+            folds = [
+                r["supplementary"][pdb]
+                for r in summary["folds"]
+                if r["name"] == which and r["status"] == "ok" and r["supplementary"].get(pdb)
+            ]
+            if folds:
+                shown = sum(1 for f in folds if f["displaced"])
+                largest = [max(f["segment_max_per_copy"].values()) for f in folds]
+                parts.append(f"{name} folds displaced {shown} of {len(folds)}")
+                parts.append(f"{name} range {min(largest):.1f} to {max(largest):.1f} A")
+        lines.append(head + f"{info['usable']} usable copies; " + "; ".join(parts))
+    return lines
+
+
+def load_free(
+    which: str, texts: dict[str, str]
+) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+    """Return the construct, a record of the free crystal and its copies."""
+    construct = build_construct(parse_residues(texts["construct"]), which)
+    found, notes = find_copies(parse_residues(texts["free"]), FREE[which], PEPTIDES[which])
+    crystal = {
+        "pdb_id": FREE[which],
+        "copies": [
+            {
+                "heavy_chain": c["heavy_chain"],
+                "peptide_chain": c["peptide_chain"],
+                "recorded": c["recorded"],
+                "usable": c["usable"],
+                "bfactor": [None if math.isnan(b) else round(float(b), 1) for b in c["bfactor"]],
+                "platform_b": c["platform_b"],
+                "occupancy": c["occupancy"],
+            }
+            for c in found
+        ],
+        "notes": notes,
+        "spread": copy_spread(found),
+    }
+    return construct, crystal, found
+
+
+def load_supplementary() -> tuple[dict[str, list[dict[str, Any]]], dict[str, Any]]:
+    """Return usable copies and a short record for each supplementary structure."""
+    extras: dict[str, list[dict[str, Any]]] = {}
+    record: dict[str, Any] = {}
+    for pdb, variant in SUPPLEMENTARY.items():
+        entry: dict[str, Any] = {"variant": variant, "usable": 0, "note": ""}
+        record[pdb] = entry
+        text = fetch_crystal(pdb)
+        if text is None:
+            entry["note"] = "not available"
+            continue
+        try:
+            found, _notes = find_copies(parse_residues(text), pdb, PEPTIDES["D"], skip=(6,))
+        except StructureError as exc:
+            entry["note"] = f"not usable: {exc}"
+            continue
+        usable = [c for c in found if c["usable"]]
+        entry["usable"] = len(usable)
+        entry["copies"] = len(found)
+        if usable:
+            extras[pdb] = usable
+        else:
+            entry["note"] = f"{len(found)} copies, none records residues 5 to 7"
+    return extras, record
 
 
 def run() -> None:
@@ -618,33 +848,27 @@ def run() -> None:
                 raise Stop(NO_CRYSTAL, f"The crystal structure {table[which]} is not available.")
             texts[kind] = text
         try:
-            constructs.append(build_construct(parse_residues(texts["construct"]), which))
-            found, notes = find_copies(parse_residues(texts["free"]), which)
-            spread = copy_spread(found, which)
+            construct, crystal, found = load_free(which, texts)
         except StructureError as exc:
             raise Stop(MISMATCH, f"Crystal not usable: {exc}") from None
+        constructs.append(construct)
         copies[which] = found
-        crystals[which] = {
-            "pdb_id": FREE[which],
-            "copies": [
-                {"heavy_chain": c["heavy_chain"], "peptide_chain": c["peptide_chain"]}
-                for c in found
-            ],
-            "notes": notes,
-            "spread": spread,
-        }
+        crystals[which] = crystal
+    extras, supplementary = load_supplementary()
     fold_info = run_fold(constructs)
-    rows = compare_folds(fold_info, constructs, copies)
-    spread = max(c["spread"] for c in crystals.values())
+    rows = compare_folds(fold_info, constructs, copies, extras)
+    spread = crystals["D"]["spread"]
+    usable = sum(1 for c in copies["D"] if c["usable"])
     summary = {
         "seeds": SEEDS,
         "gpu": fold_info.get("gpu"),
         "gpu_memory_gib": fold_info.get("gpu_memory_gib"),
         "crystals": crystals,
+        "supplementary": supplementary,
         "folds": rows,
         "displaced": displaced_counts(rows),
         "spread": spread,
-        "call": construct_call(rows, spread),
+        "call": construct_call(rows, spread, usable),
     }
     SUMMARY.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print("\n".join(verdict(summary)))
