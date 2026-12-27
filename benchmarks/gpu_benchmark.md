@@ -339,6 +339,41 @@ Call: unresolved. One seed passes the rule; two do not.
 
 Limits: one crystal structure, three seeds, one GPU type. Training-data overlap of 7OW6 is not recorded.
 
+## Target and decoy peptide on the platform (cell 14)
+
+ESMFold2 folded the 7OW6 (G12D) and 7OW5 (wild-type) platform plus peptide for seeds 101 to 105, ten folds. Each prediction was compared with its own crystal. Each fold took about 87 s and 7.5 GiB. Constructs have 190 (G12D) and 189 (wild-type) residues.
+
+Rule fixed before the run: the displaced placement of residues 5 to 7 depends on the peptide if the displaced fractions differ by at least 0.6, does not depend if they differ by at most 0.2, otherwise unresolved. A fold is displaced if any of residues 5 to 7 is more than 2.0 A from the crystal.
+
+| Peptide | Displaced folds | Peptide CA RMSD (A), per seed | Residue 6 deviation (A), per seed |
+|---|---|---|---|
+| G12D | 4 of 5 | 1.83, 1.74, 1.68, 1.59, 0.31 | 3.95, 4.17, 3.89, 3.81, 0.26 |
+| Wild type | 5 of 5 | 2.13, 1.87, 2.16, 2.12, 1.99 | 3.88, 3.53, 3.83, 3.89, 4.12 |
+
+Result: does not depend. The fractions differ by 0.2, which is exactly the limit of the rule. Platform CA RMSD was 0.33 to 0.43 A in every fold.
+
+Noise floor for ipSAE on this construct (mean and SD over five seeds; paired difference is G12D minus wild type for the same seed):
+
+| Direction | G12D | Wild type | Paired difference |
+|---|---|---|---|
+| MHC to peptide | 0.535 +/- 0.011 | 0.490 +/- 0.005 | +0.045 +/- 0.013 |
+| Peptide to MHC | 0.939 +/- 0.004 | 0.922 +/- 0.002 | +0.016 +/- 0.003 |
+
+The sign of the difference is positive in all five seeds in both directions. The PAE orientation test (rows aligned) held in all ten folds, with differences of +0.12 to +0.16.
+
+Findings:
+
+- On the platform-only construct, ESMFold2 places residues 5 to 7 in the same displaced position for both peptides (1.5 to 4.2 A, largest at residue 6). Residue 6 is the residue that differs between target and decoy.
+- The one crystal-like fold (G12D, seed 105) has the highest ipSAE (0.554) and iptm (0.952) of the G12D folds. This is one fold.
+
+Limits:
+
+- Five seeds per peptide. The displaced fraction moves in steps of 0.2, and the call sits at the edge of the rule.
+- The SD is spread across seeds. It does not include systematic model error.
+- The two constructs differ in length by one residue, so the ipSAE difference is not caused by the peptide change alone. The cause of the length difference was not examined.
+- Both crystals may be TCR-bound. If so, a displaced peptide may be a different free-pMHC conformation, not an error. This was not tested.
+- This is a pMHC-only noise floor. It is not the project margin.
+
 ## Training-data contamination
 
 `PROTOCOL.md` §5.2 rule 3: 7OW3–7OW6 are from Poole et al. 2022. Past
