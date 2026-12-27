@@ -47,7 +47,7 @@ From the Zhu et al. structures: G12V, G12C, G12R. Same treatment as T+. They are
 
 ### 2.5 Truncated screening construct
 
-An α1/α2 platform + peptide construct of roughly 180 residues is used for all screening stages. β2m and the α3 domain are dropped.
+An α1/α2 platform + peptide construct of roughly 180 residues is used for all screening stages. β2m and the α3 domain are dropped. Whether β2m stays dropped is decided by the rule in amendment A15, after a comparison with the free pMHC crystals 7OW3 and 7OW4.
 
 The truncation boundaries are recorded in `config.yaml`. **After truncating, the peptide and groove geometry is verified unchanged relative to the full structure** by aligning and reporting RMSD over the retained region.
 
