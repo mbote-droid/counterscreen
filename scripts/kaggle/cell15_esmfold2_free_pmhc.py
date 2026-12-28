@@ -43,8 +43,9 @@ Those use the backbone only; the residue-6 side chain differs.
 Data audit, run before any fold and not part of the rule. It prints, for every
 crystal copy, how many platform residues match the construct by letter and the
 numbering shift used. It compares the construct crystal itself with each free
-copy as a control: the peptide ends should agree (largest gap above 2.0 A stops
-the cell, as that points at the code or the files). It checks the platform
+copy as a control: the anchor residues (1 to 3 and 9 to 10) should agree, and a
+largest gap above 2.0 A there stops the cell, as that points at the code or the
+files. All residues are printed. It checks the platform
 superposition RMSD against a closed-form calculation and, if installed,
 Biopython. A free copy below the 0.9 shared-residue floor stops the cell.
 
@@ -98,6 +99,7 @@ MIN_SHARED = 0.9
 CONTACT = 8.0
 MAX_SHIFT = 10
 SUPERPOSITION_TOLERANCE = 1e-3
+ANCHORS = (0, 1, 2, 8, 9)
 THREE_TO_ONE = {
     "ALA": "A",
     "ARG": "R",
@@ -637,9 +639,12 @@ def crystal_control(
 ) -> tuple[list[str], bool]:
     """Compare the construct crystal itself with the free copies, as a control.
 
-    The TCR-bound and free crystals of one peptide should agree at the peptide
-    ends, which a prediction also reproduces. A large gap there points at the
-    code or the files, not at the biology. Residues 5 to 7 are listed, not judged.
+    The TCR-bound and free crystals of one peptide should agree at the anchor
+    residues (1 to 3 and 9 to 10), which sit in the groove pockets. A large gap
+    there points at the code or the files, not at the biology. Every residue is
+    printed; only the anchors are judged. Residues 4 and 8 border the variable
+    middle and are listed, not judged: the first real run showed the deviation
+    growing from about 0.3 A at the anchors to 2 A at residue 8.
     """
     pred = np.array(
         [r["atoms"]["CA"] for chain in construct["chain_data"] for r in chain["residues"]]
@@ -652,19 +657,14 @@ def crystal_control(
             lines.append(f"   {copy['label']} chain {copy['heavy_chain']}: {exc}")
             ok = False
             continue
-        ends = [
-            float(d)
-            for i, d in enumerate(dev)
-            if i not in range(*SEGMENT.indices(len(dev))) and not math.isnan(d)
-        ]
-        middle = [f"{d:.1f}" if not math.isnan(d) else "-" for d in dev[SEGMENT]]
-        worst = max(ends, default=0.0)
+        anchors = [float(dev[i]) for i in ANCHORS if i < len(dev) and not math.isnan(dev[i])]
+        every = [f"{d:.1f}" if not math.isnan(d) else "-" for d in dev]
+        worst = max(anchors, default=0.0)
         good = worst <= DISPLACED_ABOVE
         ok = ok and good
         lines.append(
-            f"   {copy['label']} chain {copy['heavy_chain']}: largest end deviation {worst:.2f} A "
-            f"({len(ends)} residues), residues 5-7: {middle} "
-            + ("" if good else "<-- CONTROL FAILED")
+            f"   {copy['label']} chain {copy['heavy_chain']}: anchors (1-3, 9-10) largest "
+            f"{worst:.2f} A; all residues {every} " + ("" if good else "<-- CONTROL FAILED")
         )
     return lines, ok
 

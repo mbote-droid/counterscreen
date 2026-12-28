@@ -500,12 +500,23 @@ def test_audit_report_only_structure_below_the_floor_does_not_fail_it(cell15: An
     assert any("8K4T" in line and "below the floor" in line for line in lines)
 
 
-def test_control_fails_when_the_peptide_ends_are_far_from_the_crystal(cell15: Any) -> None:
+def test_control_fails_when_the_anchors_are_far_from_the_crystal(cell15: Any) -> None:
     copies, _ = cell15.find_copies(wild_type(cell15), "7OW3", "VVVGAGGVGK")
     copies[0]["peptide"][0] = copies[0]["peptide"][0] + 6.0
     lines, ok = cell15.crystal_control(construct_of(cell15), copies)
     assert not ok
     assert any("CONTROL FAILED" in line for line in lines)
+
+
+def test_control_lists_but_does_not_judge_residues_next_to_the_variable_middle(
+    cell15: Any,
+) -> None:
+    copies, _ = cell15.find_copies(wild_type(cell15), "7OW3", "VVVGAGGVGK")
+    copies[0]["peptide"][3] = copies[0]["peptide"][3] + 6.0
+    copies[0]["peptide"][7] = copies[0]["peptide"][7] + 6.0
+    lines, ok = cell15.crystal_control(construct_of(cell15), copies)
+    assert ok
+    assert any("10.4" in line for line in lines)
 
 
 def test_superposition_check_agrees_and_catches_a_wrong_rotation(

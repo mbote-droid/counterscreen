@@ -374,6 +374,30 @@ Limits:
 - Both crystals may be TCR-bound. If so, a displaced peptide may be a different free-pMHC conformation, not an error. This was not tested.
 - This is a pMHC-only noise floor. It is not the project margin.
 
+## TCR-bound against free crystals (cell 15 data audit)
+
+The audit runs before any fold. It compares each construct crystal (7OW6 G12D, 7OW5 wild type) with the free pMHC crystals (7OW4, 7OW3; four copies each) after fitting on the HLA platform. Platform CA RMSD was 0.31 A (7OW6 to 7OW4) and 0.41 A (7OW5 to 7OW3), the same by two calculations. All free copies match the construct by 100% of platform letters with no numbering shift. Biopython was not installed, so that third check was skipped.
+
+CA deviation per peptide residue (A), TCR-bound crystal against each free copy; `-` is not recorded in the free crystal:
+
+| Free copy | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 7OW4 A | 0.2 | 0.1 | 0.2 | 1.4 | - | - | 3.1 | 1.6 | 0.9 | 0.4 |
+| 7OW4 D | 0.3 | 0.1 | 0.1 | 1.2 | - | - | 2.9 | 1.6 | 1.0 | 0.4 |
+| 7OW4 G | 0.2 | 0.2 | 0.2 | 0.5 | - | - | 3.7 | 1.4 | 1.2 | 0.4 |
+| 7OW4 J | 0.2 | 0.1 | 0.2 | 0.7 | - | - | 3.3 | 1.5 | 1.2 | 0.4 |
+| 7OW3 A | 0.2 | 0.1 | 0.2 | 1.1 | 3.0 | 3.9 | 3.8 | 2.1 | 0.8 | 0.3 |
+| 7OW3 D | 0.2 | 0.2 | 0.5 | 0.7 | - | - | - | 1.8 | 0.5 | 0.1 |
+| 7OW3 G | 0.2 | 0.2 | 0.4 | - | - | - | - | 2.0 | 0.3 | 0.2 |
+| 7OW3 J | 0.2 | 0.2 | 0.4 | 1.1 | 1.4 | 3.5 | 4.1 | 1.8 | 0.4 | 0.1 |
+
+Findings:
+
+- The anchor residues (1 to 3, 9 to 10) agree within 1.2 A in every copy, and mostly within 0.5 A. The deviation grows toward the middle of the peptide: up to 1.4 A at residue 4, up to 2.1 A at residue 8, and 3.0 to 4.1 A at residues 5 to 7 where recorded.
+- The TCR-bound and free crystals therefore differ in the middle of the peptide by about as much as the cell 14 predictions differ from the TCR-bound crystals. This is one comparison of crystal against crystal. It does not decide the construct question, which stays with the wild-type folds under amendment A16.
+
+Change to the audit made after seeing these numbers: the first version of the control judged all residues outside 5 to 7 against a limit of 2.0 A and stopped on two copies (2.11 and 2.01 A at residue 8). Residues 4 and 8 border the variable middle. The control now judges the anchor residues only, with the same limit of 2.0 A, and prints all residues. The first version was not registered; this change was made after the data were seen.
+
 ## Training-data contamination
 
 `PROTOCOL.md` §5.2 rule 3: 7OW3–7OW6 are from Poole et al. 2022. Past
