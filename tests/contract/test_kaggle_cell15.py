@@ -427,6 +427,30 @@ def test_copy_deviation_needs_shared_platform_residues(cell15: Any) -> None:
         cell15.copy_deviation(construct_of(cell15), np.zeros((22, 3)), copies[0])
 
 
+def test_copy_deviation_matches_a_chain_numbered_with_a_shift(cell15: Any) -> None:
+    flat, _ = cell15.find_copies(wild_type(cell15), "7OW3", "VVVGAGGVGK")
+    shifted, _ = cell15.find_copies(wild_type(cell15, heavy_offset=1), "7OW3", "VVVGAGGVGK")
+    construct = construct_of(cell15)
+    platform = np.array([flat[0]["heavy"][n][1] for n in range(1, PLATFORM_LAST + 1)])
+    pred = np.vstack([platform, flat[0]["peptide"]])
+    plain = cell15.copy_deviation(construct, pred, flat[0])
+    moved = cell15.copy_deviation(construct, pred, shifted[0])
+    assert np.allclose(np.nan_to_num(plain), np.nan_to_num(moved), atol=0.05)
+
+
+def test_a_mismatch_in_a_report_only_structure_does_not_stop_the_comparison(
+    cell15: Any,
+) -> None:
+    copies, _ = cell15.find_copies(wild_type(cell15), "7OW3", "VVVGAGGVGK")
+    odd, _ = cell15.find_copies(wild_type(cell15, heavy_offset=100), "7OW3", "VVVGAGGVGK")
+    construct = construct_of(cell15)
+    rows = [
+        r for r in crystal_rows() if r[0] in ("A", "C") and (r[0] == "C" or r[1] <= PLATFORM_LAST)
+    ]
+    info = cell15.analyse_fold(construct, writer["write_cif"](rows), copies, {"8K4T": odd})
+    assert "shares 0 of" in info["supplementary"]["8K4T"]["not_comparable"]
+
+
 def test_copy_spread_uses_only_usable_copies(cell15: Any) -> None:
     flat, _ = cell15.find_copies(wild_type(cell15), "7OW3", "VVVGAGGVGK")
     assert cell15.copy_spread(flat) == pytest.approx(0.0, abs=0.01)

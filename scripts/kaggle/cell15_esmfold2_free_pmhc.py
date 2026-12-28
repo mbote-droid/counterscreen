@@ -88,6 +88,7 @@ MIN_HEAVY = 150
 MIN_COPIES = 2
 MIN_SHARED = 0.9
 CONTACT = 8.0
+MAX_SHIFT = 10
 THREE_TO_ONE = {
     "ALA": "A",
     "ARG": "R",
@@ -436,6 +437,28 @@ def find_copies(
     return copies, notes
 
 
+def platform_pairs(
+    platform: list[dict[str, Any]], heavy: dict[int, tuple[str, np.ndarray]]
+) -> list[tuple[int, int]]:
+    """Pair construct platform residues with copy residues of the same letter.
+
+    Files can number the same chain differently (a shift of a few places). The pairing
+    is tried at shifts -MAX_SHIFT..MAX_SHIFT, and the shift with most identical letters
+    is used (zero wins a tie). It is still checked against the shared-residue floor.
+    """
+    best: list[tuple[int, int]] = []
+    for shift in sorted(range(-MAX_SHIFT, MAX_SHIFT + 1), key=abs):
+        pairs = [
+            (i, r["number"] + shift)
+            for i, r in enumerate(platform)
+            if r["number"] + shift in heavy
+            and heavy[r["number"] + shift][0] == THREE_TO_ONE.get(r["name"], "X")
+        ]
+        if len(pairs) > len(best):
+            best = pairs
+    return best
+
+
 def copy_deviation(
     construct: dict[str, Any], pred_ca: np.ndarray, copy: dict[str, Any]
 ) -> np.ndarray:
@@ -444,19 +467,15 @@ def copy_deviation(
     Residues the copy does not record are NaN.
     """
     platform = construct["chain_data"][0]["residues"]
-    shared = [
-        i
-        for i, r in enumerate(platform)
-        if r["number"] in copy["heavy"]
-        and copy["heavy"][r["number"]][0] == THREE_TO_ONE.get(r["name"], "X")
-    ]
-    if len(shared) < MIN_SHARED * len(platform):
+    pairs = platform_pairs(platform, copy["heavy"])
+    if len(pairs) < MIN_SHARED * len(platform):
         msg = (
-            f"chain {copy['heavy_chain']} shares {len(shared)} of {len(platform)} platform "
+            f"chain {copy['heavy_chain']} shares {len(pairs)} of {len(platform)} platform "
             "residues with the construct"
         )
         raise StructureError(msg)
-    true_fit = np.array([copy["heavy"][platform[i]["number"]][1] for i in shared])
+    shared = [i for i, _n in pairs]
+    true_fit = np.array([copy["heavy"][n][1] for _i, n in pairs])
     rotation, shift = kabsch(pred_ca[shared], true_fit)
     moved = pred_ca[len(platform) :] @ rotation.T + shift
     return np.asarray(np.linalg.norm(moved - copy["peptide"], axis=1))
@@ -546,7 +565,11 @@ def analyse_fold(
     info.update(closest_usable(deviations, copies) or {})
     info["supplementary"] = {}
     for pdb, other in extras.items():
-        other_dev = np.array([copy_deviation(construct, pred_ca, c) for c in other])
+        try:
+            other_dev = np.array([copy_deviation(construct, pred_ca, c) for c in other])
+        except StructureError as exc:
+            info["supplementary"][pdb] = {"not_comparable": str(exc)}
+            continue
         info["supplementary"][pdb] = closest_usable(other_dev, other)
     return info
 
@@ -769,13 +792,22 @@ def supplementary_lines(summary: dict[str, Any]) -> list[str]:
             folds = [
                 r["supplementary"][pdb]
                 for r in summary["folds"]
-                if r["name"] == which and r["status"] == "ok" and r["supplementary"].get(pdb)
+                if r["name"] == which
+                and r["status"] == "ok"
+                and "displaced" in (r["supplementary"].get(pdb) or {})
             ]
             if folds:
                 shown = sum(1 for f in folds if f["displaced"])
                 largest = [max(f["segment_max_per_copy"].values()) for f in folds]
                 parts.append(f"{name} folds displaced {shown} of {len(folds)}")
                 parts.append(f"{name} range {min(largest):.1f} to {max(largest):.1f} A")
+        if not parts:
+            reasons = {
+                r["supplementary"][pdb]["not_comparable"]
+                for r in summary["folds"]
+                if r["status"] == "ok" and "not_comparable" in (r["supplementary"].get(pdb) or {})
+            }
+            parts = ["not comparable: " + "; ".join(sorted(reasons))]
         lines.append(head + f"{info['usable']} usable copies; " + "; ".join(parts))
     return lines
 
