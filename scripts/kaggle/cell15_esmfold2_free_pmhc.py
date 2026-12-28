@@ -40,6 +40,14 @@ of every peptide copy next to the platform mean, and a comparison with free
 10-mer structures of other KRAS G12 variants (8K4T, 8K4V, 8K50, 9WVE, 9WVF).
 Those use the backbone only; the residue-6 side chain differs.
 
+Data audit, run before any fold and not part of the rule. It prints, for every
+crystal copy, how many platform residues match the construct by letter and the
+numbering shift used. It compares the construct crystal itself with each free
+copy as a control: the peptide ends should agree (largest gap above 2.0 A stops
+the cell, as that points at the code or the files). It checks the platform
+superposition RMSD against a closed-form calculation and, if installed,
+Biopython. A free copy below the 0.9 shared-residue floor stops the cell.
+
 Needs cell 8 first and internet for the crystals (or the `.cif` files in the
 work folder). Accelerator **on**. About 20 minutes on a T4 after the model
 loads. Writes `esm_free.json` in `/kaggle/working/esmfold2`.
@@ -89,6 +97,7 @@ MIN_COPIES = 2
 MIN_SHARED = 0.9
 CONTACT = 8.0
 MAX_SHIFT = 10
+SUPERPOSITION_TOLERANCE = 1e-3
 THREE_TO_ONE = {
     "ALA": "A",
     "ARG": "R",
@@ -423,6 +432,7 @@ def find_copies(
         platform_b = float(np.mean(platform_values)) if platform_values else math.nan
         copies.append(
             {
+                "label": label,
                 "heavy_chain": best,
                 "peptide_chain": chain,
                 "heavy": heavy_ca,
@@ -437,15 +447,16 @@ def find_copies(
     return copies, notes
 
 
-def platform_pairs(
+def best_pairing(
     platform: list[dict[str, Any]], heavy: dict[int, tuple[str, np.ndarray]]
-) -> list[tuple[int, int]]:
-    """Pair construct platform residues with copy residues of the same letter.
+) -> tuple[int, list[tuple[int, int]]]:
+    """Return the numbering shift and the (construct index, copy number) pairs.
 
     Files can number the same chain differently (a shift of a few places). The pairing
-    is tried at shifts -MAX_SHIFT..MAX_SHIFT, and the shift with most identical letters
-    is used (zero wins a tie). It is still checked against the shared-residue floor.
+    is tried at shifts -MAX_SHIFT..MAX_SHIFT and the shift with most identical letters
+    is used (zero wins a tie). The caller still checks the shared-residue floor.
     """
+    best_shift = 0
     best: list[tuple[int, int]] = []
     for shift in sorted(range(-MAX_SHIFT, MAX_SHIFT + 1), key=abs):
         pairs = [
@@ -455,8 +466,15 @@ def platform_pairs(
             and heavy[r["number"] + shift][0] == THREE_TO_ONE.get(r["name"], "X")
         ]
         if len(pairs) > len(best):
-            best = pairs
-    return best
+            best_shift, best = shift, pairs
+    return best_shift, best
+
+
+def platform_pairs(
+    platform: list[dict[str, Any]], heavy: dict[int, tuple[str, np.ndarray]]
+) -> list[tuple[int, int]]:
+    """Pair construct platform residues with copy residues of the same letter."""
+    return best_pairing(platform, heavy)[1]
 
 
 def copy_deviation(
@@ -470,7 +488,8 @@ def copy_deviation(
     pairs = platform_pairs(platform, copy["heavy"])
     if len(pairs) < MIN_SHARED * len(platform):
         msg = (
-            f"chain {copy['heavy_chain']} shares {len(pairs)} of {len(platform)} platform "
+            f"chain {copy['heavy_chain']} of {copy.get('label', '?')} shares {len(pairs)} of "
+            f"{len(platform)} platform "
             "residues with the construct"
         )
         raise StructureError(msg)
@@ -572,6 +591,124 @@ def analyse_fold(
             continue
         info["supplementary"][pdb] = closest_usable(other_dev, other)
     return info
+
+
+def rmsd_closed_form(moving: np.ndarray, fixed: np.ndarray) -> float:
+    """Least-squares RMSD from singular values, with no rotation matrix involved.
+
+    An independent route to the number `kabsch` produces, used as a check on it.
+    """
+    a, b = moving - moving.mean(axis=0), fixed - fixed.mean(axis=0)
+    singular = np.linalg.svd(a.T @ b, compute_uv=False)
+    if np.linalg.det(a.T @ b) < 0:
+        singular[-1] = -singular[-1]
+    value = ((a**2).sum() + (b**2).sum() - 2.0 * singular.sum()) / len(a)
+    return float(math.sqrt(max(value, 0.0)))
+
+
+def superposition_check(construct: dict[str, Any], copy: dict[str, Any]) -> tuple[list[str], bool]:
+    """Compare the cell's superposition RMSD with two independent calculations."""
+    platform = construct["chain_data"][0]["residues"]
+    pairs = platform_pairs(platform, copy["heavy"])
+    moving = np.array([platform[i]["atoms"]["CA"] for i, _n in pairs])
+    fixed = np.array([copy["heavy"][n][1] for _i, n in pairs])
+    rotation, shift = kabsch(moving, fixed)
+    ours = float(np.sqrt(np.mean(np.sum((moving @ rotation.T + shift - fixed) ** 2, axis=1))))
+    closed = rmsd_closed_form(moving, fixed)
+    lines = [f"   platform fit RMSD: cell {ours:.4f} A, closed form {closed:.4f} A"]
+    ok = abs(ours - closed) < SUPERPOSITION_TOLERANCE
+    try:
+        from Bio.SVDSuperimposer import SVDSuperimposer  # type: ignore[import-not-found,unused-ignore]  # noqa: PLC0415
+    except ImportError:
+        lines.append("   Biopython is not installed; its check was skipped")
+    else:
+        sup = SVDSuperimposer()
+        sup.set(fixed, moving)
+        sup.run()
+        theirs = float(sup.get_rms())
+        lines.append(f"   platform fit RMSD: Biopython {theirs:.4f} A")
+        ok = ok and abs(ours - theirs) < SUPERPOSITION_TOLERANCE
+    lines.append("   superposition check: " + ("agrees" if ok else "DISAGREES"))
+    return lines, ok
+
+
+def crystal_control(
+    construct: dict[str, Any], copies: list[dict[str, Any]]
+) -> tuple[list[str], bool]:
+    """Compare the construct crystal itself with the free copies, as a control.
+
+    The TCR-bound and free crystals of one peptide should agree at the peptide
+    ends, which a prediction also reproduces. A large gap there points at the
+    code or the files, not at the biology. Residues 5 to 7 are listed, not judged.
+    """
+    pred = np.array(
+        [r["atoms"]["CA"] for chain in construct["chain_data"] for r in chain["residues"]]
+    )
+    lines, ok = [], True
+    for copy in copies:
+        try:
+            dev = copy_deviation(construct, pred, copy)
+        except StructureError as exc:
+            lines.append(f"   {copy['label']} chain {copy['heavy_chain']}: {exc}")
+            ok = False
+            continue
+        ends = [
+            float(d)
+            for i, d in enumerate(dev)
+            if i not in range(*SEGMENT.indices(len(dev))) and not math.isnan(d)
+        ]
+        middle = [f"{d:.1f}" if not math.isnan(d) else "-" for d in dev[SEGMENT]]
+        worst = max(ends, default=0.0)
+        good = worst <= DISPLACED_ABOVE
+        ok = ok and good
+        lines.append(
+            f"   {copy['label']} chain {copy['heavy_chain']}: largest end deviation {worst:.2f} A "
+            f"({len(ends)} residues), residues 5-7: {middle} "
+            + ("" if good else "<-- CONTROL FAILED")
+        )
+    return lines, ok
+
+
+def audit_data(
+    constructs: list[dict[str, Any]],
+    copies: dict[str, list[dict[str, Any]]],
+    extras: dict[str, list[dict[str, Any]]],
+) -> tuple[list[str], bool]:
+    """Check the files and the geometry code before any fold is run."""
+    lines = ["Data audit (before the folds):"]
+    ok = True
+    for construct in constructs:
+        which = construct["name"]
+        platform = construct["chain_data"][0]["residues"]
+        lines.append(
+            f" Construct {which} ({construct['pdb_id']}): {len(platform)} platform residues"
+        )
+        groups = [("free", copies[which])]
+        if which == "T":
+            groups += [("report-only", c) for c in extras.values()]
+        for kind, group in groups:
+            for copy in group:
+                shift, pairs = best_pairing(platform, copy["heavy"])
+                share = len(pairs) / len(platform)
+                floor = share >= MIN_SHARED
+                if kind == "free" and not floor:
+                    ok = False
+                lines.append(
+                    f"   {copy['label']} chain {copy['heavy_chain']} ({kind}): "
+                    f"{len(pairs)} of {len(platform)} same-letter ({share:.0%}), shift {shift}"
+                    + ("" if floor else " <-- below the floor")
+                )
+        control, good = crystal_control(construct, copies[which])
+        lines.append(f" Control, {construct['pdb_id']} against the free copies:")
+        lines.extend(control)
+        ok = ok and good
+        shared = [c for c in copies[which] if len(platform_pairs(platform, c["heavy"])) > 0]
+        if shared:
+            check, same = superposition_check(construct, shared[0])
+            lines.extend(check)
+            ok = ok and same
+    lines.append("Data audit: " + ("passed" if ok else "FAILED; no fold was run"))
+    return lines, ok
 
 
 class Stop(Exception):  # noqa: N818
@@ -887,6 +1024,10 @@ def run() -> None:
         copies[which] = found
         crystals[which] = crystal
     extras, supplementary = load_supplementary()
+    audit, audit_ok = audit_data(constructs, copies, extras)
+    print("\n".join(audit))
+    if not audit_ok:
+        raise Stop(MISMATCH, "The data audit failed. Nothing was folded.")
     fold_info = run_fold(constructs)
     rows = compare_folds(fold_info, constructs, copies, extras)
     spread = crystals["D"]["spread"]
@@ -896,6 +1037,7 @@ def run() -> None:
         "gpu": fold_info.get("gpu"),
         "gpu_memory_gib": fold_info.get("gpu_memory_gib"),
         "crystals": crystals,
+        "audit": audit,
         "supplementary": supplementary,
         "folds": rows,
         "displaced": displaced_counts(rows),

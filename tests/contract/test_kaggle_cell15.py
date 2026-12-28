@@ -12,6 +12,7 @@ import pathlib
 import subprocess
 import sys
 import textwrap
+import types
 import urllib.error
 from typing import Any
 
@@ -83,7 +84,21 @@ def crystal_rows(skip: tuple[tuple[str, int], ...] = (), peptide: str | None = N
                 continue
             xyz = position + rng.normal(size=(3, 3)) * 0.8
             rows.append((chain, number, sequence[number - 1], xyz))
-    return rows
+    return agree_with_free_copy(rows)
+
+
+def agree_with_free_copy(rows: list[Any]) -> list[Any]:
+    """Give the platform and peptide of the construct crystal the coordinates of free copy 0.
+
+    The real TCR-bound and free crystals of one peptide agree; the stand-ins must too,
+    or the audit control would (rightly) fail.
+    """
+    free = {(c, n): xyz for c, n, _s, xyz in free_rows("V" * 10, copies=1)}
+    out = []
+    for chain, number, letter, xyz in rows:
+        key = {"A": HEAVY[0], "C": PEPTIDE[0]}.get(chain)
+        out.append((chain, number, letter, free.get((key, number), xyz)))
+    return out
 
 
 FAKE_TORCH = """
@@ -451,6 +466,95 @@ def test_a_mismatch_in_a_report_only_structure_does_not_stop_the_comparison(
     assert "shares 0 of" in info["supplementary"]["8K4T"]["not_comparable"]
 
 
+def test_audit_reports_identity_control_and_superposition(cell15: Any) -> None:
+    copies, _ = cell15.find_copies(wild_type(cell15), "7OW3", "VVVGAGGVGK")
+    lines, ok = cell15.audit_data([construct_of(cell15)], {"T": copies}, {})
+    text = "\n".join(lines)
+    assert ok, text
+    assert "same-letter (100%), shift 0" in text
+    assert "7OW3 chain" in text
+    assert "closed form" in text
+    assert "Data audit: passed" in text
+
+
+def test_audit_reports_a_numbering_shift(cell15: Any) -> None:
+    copies, _ = cell15.find_copies(wild_type(cell15, heavy_offset=1), "7OW3", "VVVGAGGVGK")
+    lines, ok = cell15.audit_data([construct_of(cell15)], {"T": copies}, {})
+    assert ok
+    assert any("shift 1" in line for line in lines)
+
+
+def test_audit_fails_when_a_free_copy_shares_too_little(cell15: Any) -> None:
+    copies, _ = cell15.find_copies(wild_type(cell15, heavy_offset=100), "7OW3", "VVVGAGGVGK")
+    lines, ok = cell15.audit_data([construct_of(cell15)], {"T": copies}, {})
+    assert not ok
+    assert any("below the floor" in line for line in lines)
+    assert "FAILED" in lines[-1]
+
+
+def test_audit_report_only_structure_below_the_floor_does_not_fail_it(cell15: Any) -> None:
+    copies, _ = cell15.find_copies(wild_type(cell15), "7OW3", "VVVGAGGVGK")
+    odd, _ = cell15.find_copies(wild_type(cell15, heavy_offset=100), "8K4T", "VVVGAGGVGK")
+    lines, ok = cell15.audit_data([construct_of(cell15)], {"T": copies}, {"8K4T": odd})
+    assert ok
+    assert any("8K4T" in line and "below the floor" in line for line in lines)
+
+
+def test_control_fails_when_the_peptide_ends_are_far_from_the_crystal(cell15: Any) -> None:
+    copies, _ = cell15.find_copies(wild_type(cell15), "7OW3", "VVVGAGGVGK")
+    copies[0]["peptide"][0] = copies[0]["peptide"][0] + 6.0
+    lines, ok = cell15.crystal_control(construct_of(cell15), copies)
+    assert not ok
+    assert any("CONTROL FAILED" in line for line in lines)
+
+
+def test_superposition_check_agrees_and_catches_a_wrong_rotation(
+    cell15: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    copies, _ = cell15.find_copies(wild_type(cell15), "7OW3", "VVVGAGGVGK")
+    construct = construct_of(cell15)
+    monkeypatch.setitem(sys.modules, "Bio.SVDSuperimposer", None)
+    lines, ok = cell15.superposition_check(construct, copies[1])
+    assert ok
+    assert any("Biopython is not installed" in line for line in lines)
+    monkeypatch.setattr(cell15, "kabsch", lambda _m, _f: (np.eye(3), np.zeros(3)))
+    _lines, broken = cell15.superposition_check(construct, copies[1])
+    assert not broken
+
+
+def test_superposition_check_uses_biopython_when_it_is_there(
+    cell15: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class Fake:
+        def set(self, fixed: Any, moving: Any) -> None:
+            self.value = cell15.rmsd_closed_form(moving, fixed)
+
+        def run(self) -> None:
+            return None
+
+        def get_rms(self) -> float:
+            return float(self.value)
+
+    module = types.ModuleType("Bio.SVDSuperimposer")
+    module.SVDSuperimposer = Fake  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "Bio", types.ModuleType("Bio"))
+    monkeypatch.setitem(sys.modules, "Bio.SVDSuperimposer", module)
+    copies, _ = cell15.find_copies(wild_type(cell15), "7OW3", "VVVGAGGVGK")
+    lines, ok = cell15.superposition_check(construct_of(cell15), copies[0])
+    assert ok
+    assert any("Biopython 0." in line for line in lines)
+
+
+def test_closed_form_rmsd_is_zero_for_a_rotated_copy_and_handles_a_mirror_image() -> None:
+    cell = load("cell15_esmfold2_free_pmhc")
+    rng = np.random.default_rng(1)
+    points = rng.normal(size=(30, 3))
+    turn = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
+    assert cell.rmsd_closed_form(points @ turn.T + 5.0, points) == pytest.approx(0.0, abs=1e-6)
+    mirror = points * np.array([1.0, 1.0, -1.0])
+    assert cell.rmsd_closed_form(mirror, points) > 0.1
+
+
 def test_copy_spread_uses_only_usable_copies(cell15: Any) -> None:
     flat, _ = cell15.find_copies(wild_type(cell15), "7OW3", "VVVGAGGVGK")
     assert cell15.copy_spread(flat) == pytest.approx(0.0, abs=0.01)
@@ -715,7 +819,9 @@ def test_cell15_stops_when_the_free_crystal_numbering_does_not_fit_the_construct
 ) -> None:
     write_free(cell15.WORK, heavy_offset=5)
     assert cell15.main() == cell15.MISMATCH
-    assert "Prediction not comparable" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "below the floor" in out
+    assert "The data audit failed. Nothing was folded." in out
     (cell15.WORK / "7OW3.cif").write_text(
         writer["write_cif"](free_rows("VVVGAGGVGK", heavy_offset=100, missing=WT_MISSING))
     )
