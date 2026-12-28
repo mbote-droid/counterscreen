@@ -398,6 +398,38 @@ Findings:
 
 Change to the audit made after seeing these numbers: the first version of the control judged all residues outside 5 to 7 against a limit of 2.0 A and stopped on two copies (2.11 and 2.01 A at residue 8). Residues 4 and 8 border the variable middle. The control now judges the anchor residues only, with the same limit of 2.0 A, and prints all residues. The first version was not registered; this change was made after the data were seen.
 
+## Predictions against free pMHC crystals (cell 15)
+
+ESMFold2 folded the cell 14 constructs (seeds 101 to 105, both peptides). Each prediction was compared with the free pMHC crystals 7OW4 (G12D) and 7OW3 (wild type), which hold no TCR and have four copies each. The data audit passed first (see the section above). Each fold took 82 to 84 s and 7.5 GiB. The ptm and iptm values equal the cell 14 values.
+
+Rule (amendments A15 and A16), fixed before the run. A copy is usable only if CA atoms of peptide residues 5, 6 and 7 are all recorded. 7OW4 has no usable copy (residues 5 and 6 have no coordinates in any copy), so the G12D arm is not testable and is not counted. The decision uses the five wild-type folds: at most 1 displaced is case 1, at least 4 is case 2, otherwise case 3. A wild-type fold is displaced if residues 5 to 7 are more than 2.0 A from the closest usable copy. The result is case 3 if fewer than two usable copies exist, the spread between usable copies is above 2.0 A, or a fold did not finish.
+
+Result: **case 1**. 0 of 5 wild-type folds are displaced. The platform-only construct is kept.
+
+| Wild-type seed | Closest usable copy | Largest deviation, residues 5 to 7 (A) | Same, other usable copy (A) |
+|---|---|---|---|
+| 101 | J | 1.65 | 2.34 |
+| 102 | A | 0.88 | 1.28 |
+| 103 | A | 1.25 | 1.90 |
+| 104 | A | 0.94 | 1.94 |
+| 105 | J | 1.60 | 2.21 |
+
+Two usable wild-type copies exist (chains A and J of 7OW3). The spread between them at residues 5 to 7 is 1.94 A, below the limit of 2.0 A. Peptide CA RMSD to the closest copy was 0.44 to 0.89 A. In cell 14 the same five folds were all displaced from the TCR-bound crystal 7OW5.
+
+Not part of the rule:
+
+- G12D folds: residues 5 and 6 have no coordinates in 7OW4. Residue 7 is recorded: the folds sit 3.70, 3.73, 3.64, 3.64 and 2.84 A from the closest 7OW4 copy (seeds 101 to 105). The wild-type folds sit 0.20, 0.65, 0.28, 0.34 and 0.57 A from 7OW3 at residue 7. This is one residue and one crystal.
+- B-factors (A^2): the peptide is 24 to 53 in the four 7OW4 copies and 34 to 59 in the two usable 7OW3 copies, against platform means of 24 to 33 and 32 to 36. In the usable 7OW3 copies residues 5 to 7 are 46 to 59. B-factors are a hint of mobility only, not evidence of it.
+- Other free 10-mer structures (backbone only, closest copy, report only): 9WVE (G12A) and 9WVF (G12S) were compared. Against 9WVE, 5 of 5 wild-type and 5 of 5 G12D folds were displaced. Against 9WVF, 5 of 5 wild-type and 3 of 5 G12D folds were displaced. The largest deviation from the closest copy was 1.8 to 4.1 A. 8K4T, 8K4V and 8K50 could not be compared in this run: their HLA chain is numbered from 25 and 7OW3, 7OW4, 7OW5, 7OW6 and 9WVE number it from 1. The pairing was changed to follow the sequence.
+
+Limits:
+
+- The call is close to the edge of the rule on two quantities. The copy spread is 1.94 A against a limit of 2.0 A. Judged against the other usable copy instead of the closest, 2 of 5 wild-type folds are displaced, which would be case 3. The rule says closest copy and that was applied.
+- Only two usable wild-type copies, in one crystal form. The same wild-type folds that sit within 2.0 A of 7OW3 are 2.1 to 3.0 A from 9WVE and 2.4 to 3.0 A from 9WVF (closest copy, backbone only, different peptides), so the free-state reference is not one shape.
+- The G12D arm is not tested. The residue 7 difference above is not counted.
+- Agreement with 7OW3 could reflect training-data overlap. This is not recorded for ESMFold2.
+- Five seeds. Seeds measure model noise and are not independent samples of a population.
+
 ## Training-data contamination
 
 `PROTOCOL.md` §5.2 rule 3: 7OW3–7OW6 are from Poole et al. 2022. Past
