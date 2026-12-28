@@ -17,10 +17,10 @@ Missing residues (amendment A16). A residue is recorded when the crystal file
 holds a CA atom for it. In 7OW4 residues 5 and 6 are missing in all four
 copies; in 7OW3 two copies lack residues 5 to 7. A copy is usable only if
 residues 5, 6 and 7 are all recorded. Each prediction is fitted on the platform
-CA atoms shared with a copy (same residue number and residue type) and compared
-with that copy over the recorded peptide residues. A wild-type fold is displaced
-if the largest CA deviation over residues 5 to 7 from the closest usable copy is
-above 2.0 A.
+CA atoms paired with a copy by residue type (the numbering shift between the
+files is found from the sequence) and compared with that copy over the recorded
+peptide residues. A wild-type fold is displaced if the largest CA deviation over
+residues 5 to 7 from the closest usable copy is above 2.0 A.
 
 Rule, from amendments A15 and A16 and fixed before the run. The G12D arm has no
 usable copy, so it is not testable and is not counted. The decision uses the
@@ -97,7 +97,7 @@ MIN_HEAVY = 150
 MIN_COPIES = 2
 MIN_SHARED = 0.9
 CONTACT = 8.0
-MAX_SHIFT = 10
+MAX_SHIFT = 50
 SUPERPOSITION_TOLERANCE = 1e-3
 ANCHORS = (0, 1, 2, 8, 9)
 THREE_TO_ONE = {
@@ -429,6 +429,11 @@ def find_copies(
         heavy_ca = {
             r["number"]: (THREE_TO_ONE.get(r["name"], "X"), r["atoms"]["CA"]) for r in platform
         }
+        heavy_all = {
+            r["number"]: (THREE_TO_ONE.get(r["name"], "X"), r["atoms"]["CA"])
+            for r in by_chain[best]
+            if "CA" in r["atoms"]
+        }
         platform_values = [r["b"].get("CA", math.nan) for r in platform]
         platform_values = [v for v in platform_values if not math.isnan(v)]
         platform_b = float(np.mean(platform_values)) if platform_values else math.nan
@@ -438,6 +443,7 @@ def find_copies(
                 "heavy_chain": best,
                 "peptide_chain": chain,
                 "heavy": heavy_ca,
+                "heavy_all": heavy_all,
                 "peptide": peptide,
                 "recorded": [int(n) + 1 for n in np.flatnonzero(recorded)],
                 "usable": bool(recorded[SEGMENT].all()),
@@ -447,6 +453,17 @@ def find_copies(
             }
         )
     return copies, notes
+
+
+def reference(copy: dict[str, Any]) -> dict[int, tuple[str, np.ndarray]]:
+    """Every heavy-chain CA of a copy, for pairing with the construct by sequence.
+
+    Files number the same chain differently (7OW and 9WVE from 1, 8K4T from 25), so
+    pairing must not depend on the numbers. `heavy` (numbers up to the platform
+    limit) is kept for the spread between copies of one file, where numbers agree.
+    """
+    chain: dict[int, tuple[str, np.ndarray]] = copy.get("heavy_all", copy["heavy"])
+    return chain
 
 
 def best_pairing(
@@ -487,7 +504,7 @@ def copy_deviation(
     Residues the copy does not record are NaN.
     """
     platform = construct["chain_data"][0]["residues"]
-    pairs = platform_pairs(platform, copy["heavy"])
+    pairs = platform_pairs(platform, reference(copy))
     if len(pairs) < MIN_SHARED * len(platform):
         msg = (
             f"chain {copy['heavy_chain']} of {copy.get('label', '?')} shares {len(pairs)} of "
@@ -496,7 +513,7 @@ def copy_deviation(
         )
         raise StructureError(msg)
     shared = [i for i, _n in pairs]
-    true_fit = np.array([copy["heavy"][n][1] for _i, n in pairs])
+    true_fit = np.array([reference(copy)[n][1] for _i, n in pairs])
     rotation, shift = kabsch(pred_ca[shared], true_fit)
     moved = pred_ca[len(platform) :] @ rotation.T + shift
     return np.asarray(np.linalg.norm(moved - copy["peptide"], axis=1))
@@ -611,9 +628,9 @@ def rmsd_closed_form(moving: np.ndarray, fixed: np.ndarray) -> float:
 def superposition_check(construct: dict[str, Any], copy: dict[str, Any]) -> tuple[list[str], bool]:
     """Compare the cell's superposition RMSD with two independent calculations."""
     platform = construct["chain_data"][0]["residues"]
-    pairs = platform_pairs(platform, copy["heavy"])
+    pairs = platform_pairs(platform, reference(copy))
     moving = np.array([platform[i]["atoms"]["CA"] for i, _n in pairs])
-    fixed = np.array([copy["heavy"][n][1] for _i, n in pairs])
+    fixed = np.array([reference(copy)[n][1] for _i, n in pairs])
     rotation, shift = kabsch(moving, fixed)
     ours = float(np.sqrt(np.mean(np.sum((moving @ rotation.T + shift - fixed) ** 2, axis=1))))
     closed = rmsd_closed_form(moving, fixed)
@@ -688,7 +705,7 @@ def audit_data(
             groups += [("report-only", c) for c in extras.values()]
         for kind, group in groups:
             for copy in group:
-                shift, pairs = best_pairing(platform, copy["heavy"])
+                shift, pairs = best_pairing(platform, reference(copy))
                 share = len(pairs) / len(platform)
                 floor = share >= MIN_SHARED
                 if kind == "free" and not floor:
@@ -702,7 +719,7 @@ def audit_data(
         lines.append(f" Control, {construct['pdb_id']} against the free copies:")
         lines.extend(control)
         ok = ok and good
-        shared = [c for c in copies[which] if len(platform_pairs(platform, c["heavy"])) > 0]
+        shared = [c for c in copies[which] if len(platform_pairs(platform, reference(c))) > 0]
         if shared:
             check, same = superposition_check(construct, shared[0])
             lines.extend(check)

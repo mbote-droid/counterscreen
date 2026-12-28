@@ -453,6 +453,30 @@ def test_copy_deviation_matches_a_chain_numbered_with_a_shift(cell15: Any) -> No
     assert np.allclose(np.nan_to_num(plain), np.nan_to_num(moved), atol=0.05)
 
 
+def test_pairing_follows_the_sequence_when_a_file_numbers_the_chain_from_25(
+    cell15: Any,
+) -> None:
+    """8K4T, 8K4V and 8K50 number the HLA chain from 25; 7OW and 9WVE from 1."""
+    flat, _ = cell15.find_copies(wild_type(cell15), "7OW3", "VVVGAGGVGK")
+    uniprot, _ = cell15.find_copies(wild_type(cell15, heavy_offset=24), "8K4T", "VVVGAGGVGK")
+    construct = construct_of(cell15)
+    platform = construct["chain_data"][0]["residues"]
+    shift, pairs = cell15.best_pairing(platform, cell15.reference(uniprot[0]))
+    assert shift == 24
+    assert len(pairs) == len(platform)
+    pred = np.array([r["atoms"]["CA"] for ch in construct["chain_data"] for r in ch["residues"]])
+    plain = cell15.copy_deviation(construct, pred, flat[0])
+    moved = cell15.copy_deviation(construct, pred, uniprot[0])
+    assert np.allclose(np.nan_to_num(plain), np.nan_to_num(moved), atol=0.05)
+
+
+def test_the_spread_between_copies_does_not_depend_on_the_pairing_change(cell15: Any) -> None:
+    copies, _ = cell15.find_copies(wild_type(cell15, spread=3.0), "7OW3", "VVVGAGGVGK")
+    assert set(copies[0]["heavy"]) == set(range(1, PLATFORM_LAST + 1))
+    assert len(copies[0]["heavy_all"]) > len(copies[0]["heavy"])
+    assert cell15.copy_spread(copies) == pytest.approx(3.0, abs=0.2)
+
+
 def test_a_mismatch_in_a_report_only_structure_does_not_stop_the_comparison(
     cell15: Any,
 ) -> None:
@@ -825,21 +849,14 @@ def test_cell15_stops_when_a_prediction_does_not_match(
     assert "Prediction not comparable" in capsys.readouterr().out
 
 
-def test_cell15_stops_when_the_free_crystal_numbering_does_not_fit_the_construct(
+def test_cell15_stops_before_folding_when_a_free_crystal_does_not_fit_the_construct(
     cell15: Any, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    write_free(cell15.WORK, heavy_offset=5)
+    write_free(cell15.WORK, heavy_offset=100)
     assert cell15.main() == cell15.MISMATCH
     out = capsys.readouterr().out
     assert "below the floor" in out
     assert "The data audit failed. Nothing was folded." in out
-    (cell15.WORK / "7OW3.cif").write_text(
-        writer["write_cif"](free_rows("VVVGAGGVGK", heavy_offset=100, missing=WT_MISSING))
-    )
-    write = writer["write_cif"]
-    (cell15.WORK / "7OW4.cif").write_text(write(free_rows("VVVGADGVGK", missing=G12D_MISSING)))
-    assert cell15.main() == cell15.MISMATCH
-    assert "Crystal not usable" in capsys.readouterr().out
 
 
 def test_cell15_stops_when_the_model_does_not_load(
