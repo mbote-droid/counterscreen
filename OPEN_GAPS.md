@@ -39,6 +39,7 @@ Status words: **open** (no work yet), **planned** (work is scheduled),
 | Labelled control panel is incomplete (four single-residue controls, labelled pairs, licences); class balance unknown | Skewed labels change which metrics are valid | planned |
 | No positive or negative control for the margin score itself | A score with no known-answer test can look right and be wrong | planned. Step V2 of `VERIFICATION_PLAN.md` |
 | Second model for RH2 not run (Protenix untried; Boltz adapter untested on real output) | RH2 cannot be answered with one model | planned |
+| A full-scale paired run with the TCR present (about 110 minutes for 3 seeds and 2 peptides) is not done | It would show whether dropping the TCR changes the result | accepted for now. Optional; parked to the write-up stage |
 | Seeds measure model noise, not independent samples | Intervals from five seeds understate real uncertainty | accepted. Stated wherever seeds are used |
 
 ## Process
@@ -47,5 +48,6 @@ Status words: **open** (no work yet), **planned** (work is scheduled),
 |---|---|---|
 | Code, tests and checks were written by one assistant | Shared blind spots; a test can share the error it tests | planned. Reviewer pass in `VERIFICATION_PLAN.md` |
 | Earlier cells (12 to 14) were not re-checked with the audit controls added in cell 15 | They use the same geometry code | planned. Step V4 of `VERIFICATION_PLAN.md` |
+| The study guide covers cells 0 to 7 only; cells 8 to 15 are not in it | A reader cannot follow the current build from the guide | planned. Update in neutral format after the second-model cells |
 | Deterministic mode is not yet a documented adapter rule | A new model could break reproducibility unnoticed | planned |
 | Cell 10 print order; image digest (P-09); licence choice | Housekeeping that affects reproducibility and reuse | planned |
