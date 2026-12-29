@@ -49,6 +49,8 @@ From the Zhu et al. structures: G12V, G12C, G12R. Same treatment as T+. They are
 
 An α1/α2 platform + peptide construct of roughly 180 residues is used for all screening stages. β2m and the α3 domain are dropped. Whether β2m stays dropped is decided by the rules in amendments A15 and A16, after a comparison with the free pMHC crystals 7OW3 and 7OW4.
 
+Result of that comparison (cell 15, recorded in `benchmarks/gpu_benchmark.md`): case 1. None of the five wild-type predictions is displaced from the closest usable free crystal copy (largest deviation at residues 5 to 7: 0.88 to 1.65 A, limit 2.0 A). β2m therefore stays dropped. The call is close to the rule's edge (copy spread 1.94 A against 2.0 A), the G12D arm could not be tested because 7OW4 has no coordinates for residues 5 and 6, and the free-state reference is not a single shape across crystals. These limits are carried into the write-up.
+
 The truncation boundaries are recorded in `config.yaml`. **After truncating, the peptide and groove geometry is verified unchanged relative to the full structure** by aligning and reporting RMSD over the retained region.
 
 Finalists are re-scored on the complete three-chain complex.
