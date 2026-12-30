@@ -1,8 +1,10 @@
 """ipSAE: an interface score from the predicted aligned error (PAE) matrix.
 
 Defined by Dunbrack 2025 (bioRxiv 2025.02.10.637595) and implemented in the
-author's script ``ipsae.py`` (MIT licence). This is an independent
-implementation of the definition; it shares no code with that script.
+author's script ``ipsae.py`` (MIT licence). It shares no code with that script,
+but it was written after reading it, so it is not independent of it. A second
+version written from the published definition alone is in
+``scripts/verify/v1_ipsae_reference_check.py``.
 
 For an ordered pair of chains (A to B):
 

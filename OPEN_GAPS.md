@@ -13,7 +13,7 @@ Status words: **open** (no work yet), **planned** (work is scheduled),
 | Gap | Why it matters | Status and next step |
 |---|---|---|
 | Training-data overlap of ESMFold2 with 7OW3 to 7OW6 is not recorded | Close agreement with a crystal can be recall, not prediction | open. Record per model in the contamination table |
-| No independent check of the ipSAE implementation against the authors' reference script | A silent error in the main score would pass every internal test | planned. Step V1 of `VERIFICATION_PLAN.md` |
+| ipSAE agrees with the authors' script on Boltz output only (9 predictions). ESMFold2 output and the three-chain case are unchecked, and our code was written after reading that script, so it is not an independent re-implementation | A silent error in the main score would pass every internal test | in progress. Step V1 of `VERIFICATION_PLAN.md`; check script written, waiting for the cell 11 files |
 | The ipSAE direction difference (up to 1.8 times) has no tested cause | The rule takes the larger direction; the cause could bias the margin | open. Test on the control panel after it is built |
 | Systematic literature comparison with similar projects is not done | Results are not yet placed against published numbers | planned. Step V5 of `VERIFICATION_PLAN.md` |
 | The Zhu et al. paper is read at abstract level only | It may hold direct data on the 10-mer peptide middle | planned. Step V5 of `VERIFICATION_PLAN.md`; notes in `REFERENCES.md` |
