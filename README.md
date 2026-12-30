@@ -108,6 +108,7 @@ binding. Predicted margins are labelled predicted, every time.
 | [`REFERENCES.md`](REFERENCES.md) | Every cited number, with a confidence label on each source |
 | [`VERIFICATION_PLAN.md`](VERIFICATION_PLAN.md) | How the code, data and conclusions are checked, in order, with the tolerance fixed before each check |
 | [`OPEN_GAPS.md`](OPEN_GAPS.md) | Known gaps and caveats not yet closed, with why each matters and what closes it |
+| [`TRAPS.md`](TRAPS.md) | Ways an evaluation can pass while measuring the wrong thing, each with a way to plant it in a test and its sources |
 | [`AGENT_ERRORS.md`](AGENT_ERRORS.md) | Errors made during the build, classified by how each was caught |
 | [`BUILD_JOURNAL.md`](BUILD_JOURNAL.md) | Dated issues: symptom, diagnosis, fix, regression test |
 
