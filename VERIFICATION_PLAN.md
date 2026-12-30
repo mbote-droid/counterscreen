@@ -35,14 +35,31 @@ score, so the score is checked first.
 
 ### V1. Reference check of ipSAE
 
-Run the authors' own ipSAE script on the same saved structure and PAE files as
-our code. Compare both directions and the larger of the two.
+The authors' ipSAE script was already compared with our code on 9 Boltz
+predictions (`benchmarks/gpu_benchmark.md`, cell 7). They agreed within
+0.000001. V1 closes what that left open.
 
-- Also write the independent re-implementation that A14 section 7 requires,
-  from the written specification alone, and compare the two numerically.
-- Pass: the values agree within 0.001 (absolute) on every file.
-- A failure means our implementation or the reference differs. The cause is
-  found before any hypothesis runs.
+- **ESMFold2 output.** Run the same pinned script (SHA-256 `10cf9b08...`,
+  unchanged) on saved ESMFold2 structures and PAE files. The script reads an npz
+  only in the Boltz layout, so the PAE values are copied into that layout
+  without change.
+- **Three chains.** Check the peptide against the heavy chain and against the
+  TCR chains. The Boltz check used two chains only.
+- **A second implementation written from the definition.** Our code was written
+  after reading the authors' script, so it is not independent of it. A short
+  pure-Python version is written from the published definition (a minimum d0 of
+  1, no floor on the residue count) and compared with both.
+- Script: `scripts/verify/v1_ipsae_reference_check.py`. Input: the three
+  structures and the PAE file saved by cell 11.
+- Pass: the three values agree within 0.0001 (absolute) for each direction on
+  every chain pair and fold. This is the tolerance cell 7 used.
+- A failure means our code, the new version or the reference differs. The cause
+  is found before any hypothesis runs.
+- Limit: all three follow the same published definition. Agreement shows the
+  code matches the definition, not that the definition is right.
+- Limit: the second version was written by the same assistant that wrote the
+  first. The review by a different model family or a human (A14 section 7)
+  is still needed.
 - Reason for first place: ipSAE is the main score for RH1, RH3 and RA1.
 
 ### V2. Known-answer tests for the margin score
@@ -118,7 +135,7 @@ end of the study.
 
 | Step | Status |
 |---|---|
-| V1 reference check of ipSAE | planned |
+| V1 reference check of ipSAE | script and tests written; real run needs the cell 11 files |
 | V2 known-answer tests | planned |
 | V3 falsifiability and power | planned, needs the statistics code |
 | V4 re-audit of cells 12 to 14 | planned |
