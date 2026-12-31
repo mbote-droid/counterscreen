@@ -34,6 +34,7 @@ Status words: **open** (no work yet), **planned** (work is scheduled),
 
 | Gap | Why it matters | Status and next step |
 |---|---|---|
+| Mutation check covers only the margin, noise-gate and ipSAE code, with mutants chosen by the assistant that wrote it | A defect nobody thought of, or one outside this code, is not tested | open. Extend with the statistics code (V3); different-family review under A14 section 7 |
 | Statistics code is not written (bootstrap, Holm, leave-one-target-out, Bayesian model) | RH1 to RH3 and RA1 cannot be run | planned |
 | The power simulation of A14 section 9 uses an assumed baseline (AUROC 0.65, score correlation 0.5) and is not re-derived on real data | A hypothesis that cannot fail at this size is not testable | planned. Step V3 of `VERIFICATION_PLAN.md` |
 | Labelled control panel is incomplete (four single-residue controls, labelled pairs, licences); class balance unknown | Skewed labels change which metrics are valid | planned |

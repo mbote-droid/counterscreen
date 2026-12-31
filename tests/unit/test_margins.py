@@ -212,3 +212,26 @@ def test_summarise_reports_a_distribution_not_a_point_value() -> None:
 def test_summarising_nothing_is_refused() -> None:
     with pytest.raises(MarginError, match="empty sample"):
         summarise([])
+
+
+def test_a_margin_exactly_on_the_gate_limit_fails() -> None:
+    """G4 registers M > 2 x pooled SD, so a margin equal to the limit does not pass."""
+    exact = screen(
+        target={1: 0.75, 2: 0.75},
+        mutation={1: 0.25, 2: 0.25},
+    ).m_mut()
+    floor = noise_floor(sd=0.25)
+    assert exact.mean == 0.5
+    assert exact.noise_denominator(floor) == 0.25
+    assert not exact.exceeds_noise(2.0, floor)
+
+
+def test_an_arm_that_repeats_a_seed_is_refused() -> None:
+    with pytest.raises(MarginError, match="repeats a seed"):
+        ArmScores("T+", TargetRole.TARGET, ((101, 0.4), (101, 0.6), (102, 0.5)))
+
+
+def test_summary_quartiles_use_the_inclusive_method() -> None:
+    """Pins the registered method: for 1 to 5 the quartiles are 2 and 4, not 1.5 and 4.5."""
+    result = summarise([1.0, 2.0, 3.0, 4.0, 5.0])
+    assert (result.q1, result.median, result.q3) == (2.0, 3.0, 4.0)
