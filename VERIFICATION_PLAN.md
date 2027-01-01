@@ -62,17 +62,44 @@ predictions (`benchmarks/gpu_benchmark.md`, cell 7). They agreed within
   is still needed.
 - Reason for first place: ipSAE is the main score for RH1, RH3 and RA1.
 
-### V2. Known-answer tests for the margin score
+### V2. Known-answer tests and a mutation check for the margin score
 
 The margin is the target score minus the decoy score, from the same model and
-seeds. Tests with a known answer:
+seeds. Property tests for antisymmetry, a margin of 0 against itself, monotone
+gates and shift invariance already exist (`tests/property/`). V2 adds:
 
-- Identical target and decoy give a margin of exactly 0.
-- Swapping target and decoy flips the sign and nothing else.
-- A planted shift of known size is recovered within the seed noise.
-- Shuffled labels show no signal (a permutation null).
-- A positive control with real labels needs the labelled control panel and is
-  added when that panel exists.
+- **Mutation check** (`PROTOCOL.md` section 12.4b, level 1).
+  `scripts/verify/v2_mutation_check.py` adds one deliberate defect at a time to
+  the margin, noise-gate and ipSAE code, runs the covering tests, and reports
+  the fraction of defects killed. A surviving defect is a missing test. The
+  first run killed 23 of 27. The four survivors were a margin exactly on the
+  gate limit, an arm that repeats a seed, the quartile method, and a PAE value
+  exactly at the cutoff. A test was added for each. The second run killed
+  27 of 27 (`benchmarks/v2_mutation_check.json`).
+- **Planted effect and planted null** through the margin and the G4 noise
+  gate (`tests/unit/test_planted_effect.py`). The planted margin is recovered.
+  A null passes the gate in under 1 percent of 4,000 draws. An effect of five
+  noise units passes in over 99 percent. A reversed effect never passes. The
+  limits were fixed before the run.
+- **Flank padding** (`tests/property/test_ipsae_properties.py`, `TRAPS.md`
+  T-04). Padding a chain with residues that pass no PAE cutoff leaves ipSAE
+  unchanged. Chain labels, residue order and a third chain also leave a chain
+  pair unchanged.
+
+Limits:
+
+- The mutants were chosen by the same assistant that wrote the code. A mutant
+  that was never thought of is not tested.
+- Defects outside this code (gate G3, control provenance, raw-results
+  immutability) are not covered here. The statistics-code defect is covered
+  when that code exists (V3).
+- Pooling across designs cannot be written in this code, and pairing by
+  position equals pairing by seed, so those two are not counted.
+
+Moved to V3, because they need the statistics code: shuffled-label null,
+decision-rule false-win and detection rates at the registered effect sizes,
+and the charge-only baseline (`TRAPS.md` T-02). The positive control with real
+labels needs the labelled control panel.
 
 ### V3. Falsifiability and power
 

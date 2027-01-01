@@ -163,3 +163,11 @@ def test_same_chain_or_missing_chain_is_refused() -> None:
         ipsae_directional(pae, asym, 0, 9)
     with pytest.raises(ValueError, match="cutoff"):
         ipsae_directional(pae, asym, 0, 1, cutoff=0.0)
+
+
+def test_a_pae_value_exactly_at_the_cutoff_does_not_count() -> None:
+    """The definition keeps values below the cutoff; the reference script uses a strict test."""
+    pae = np.array([[0.0, 10.0], [10.0, 0.0]])
+    ids = np.array([0, 1])
+    assert ipsae_directional(pae, ids, 0, 1, 10.0) == 0.0
+    assert ipsae_directional(pae, ids, 0, 1, 10.5) > 0.0

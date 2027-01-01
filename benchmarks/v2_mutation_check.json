@@ -1,0 +1,228 @@
+{
+  "score": 1.0,
+  "killed": 27,
+  "total": 27,
+  "records": [
+    {
+      "id": "R1",
+      "registered": true,
+      "defect": "invert the sign of the margin",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_margins.py::test_m_mut_is_target_minus_decoy_not_the_reverse"
+    },
+    {
+      "id": "R4",
+      "registered": true,
+      "defect": "swap D1 and D2 in M_mut",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_margins.py::test_m_mut_is_target_minus_decoy_not_the_reverse"
+    },
+    {
+      "id": "M01",
+      "registered": false,
+      "defect": "accept arms scored at different seeds",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_margins.py::test_arms_scored_at_different_seeds_are_refused"
+    },
+    {
+      "id": "M02",
+      "registered": false,
+      "defect": "pooled SD divides by the arm count, not the degrees of freedom",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_margins.py::test_pooled_sd_weights_by_degrees_of_freedom"
+    },
+    {
+      "id": "M03",
+      "registered": false,
+      "defect": "gate denominator takes the smaller of the two readings",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_margins.py::test_a_margin_exactly_on_the_gate_limit_fails"
+    },
+    {
+      "id": "M04",
+      "registered": false,
+      "defect": "gate passes a margin exactly on the limit",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_margins.py::test_a_margin_exactly_on_the_gate_limit_fails"
+    },
+    {
+      "id": "M05",
+      "registered": false,
+      "defect": "gate is two-sided: a negative margin passes",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_margins.py::test_a_design_that_prefers_the_decoy_yields_a_negative_margin"
+    },
+    {
+      "id": "M06",
+      "registered": false,
+      "defect": "margin mean replaced by its maximum",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_margins.py::test_margins_pair_by_seed_identity"
+    },
+    {
+      "id": "M07",
+      "registered": false,
+      "defect": "arm SD uses the population formula",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_margins.py::test_pooled_sd_is_measured_within_a_design_not_across_designs"
+    },
+    {
+      "id": "M08",
+      "registered": false,
+      "defect": "variant margin uses the weakest decoy, not the strongest",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_margins.py::test_m_var_uses_the_worst_variant_decoy"
+    },
+    {
+      "id": "M09",
+      "registered": false,
+      "defect": "accept a single seed",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_margins.py::test_a_single_seed_cannot_support_a_spread"
+    },
+    {
+      "id": "M10",
+      "registered": false,
+      "defect": "judge a margin against a floor measured on another metric",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_noise.py::test_a_margin_is_not_judged_against_another_metric_s_floor"
+    },
+    {
+      "id": "M11",
+      "registered": false,
+      "defect": "accept an arm that repeats a seed",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_margins.py::test_an_arm_that_repeats_a_seed_is_refused"
+    },
+    {
+      "id": "M12",
+      "registered": false,
+      "defect": "accept a non-finite confidence value",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_margins.py::test_a_non_finite_confidence_is_refused"
+    },
+    {
+      "id": "M13",
+      "registered": false,
+      "defect": "quartiles use the exclusive method",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_margins.py::test_summary_quartiles_use_the_inclusive_method"
+    },
+    {
+      "id": "M14",
+      "registered": false,
+      "defect": "tie tolerance is the whole floor, not half",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_noise.py::test_the_tie_tolerance_is_half_the_campaign_floor"
+    },
+    {
+      "id": "I01",
+      "registered": false,
+      "defect": "a PAE value exactly at the cutoff counts as passing",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_ipsae.py::test_a_pae_value_exactly_at_the_cutoff_does_not_count"
+    },
+    {
+      "id": "I02",
+      "registered": false,
+      "defect": "floor of 27 on the residue count",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_ipsae.py::test_matches_the_loop_version[5.0-0]"
+    },
+    {
+      "id": "I03",
+      "registered": false,
+      "defect": "minimum d0 of 0.5",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_ipsae.py::test_matches_the_loop_version[5.0-0]"
+    },
+    {
+      "id": "I04",
+      "registered": false,
+      "defect": "wrong constant in d0",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_ipsae.py::test_matches_the_loop_version[5.0-0]"
+    },
+    {
+      "id": "I05",
+      "registered": false,
+      "defect": "read the matrix transposed (direction swapped)",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_ipsae.py::test_matches_the_loop_version[5.0-0]"
+    },
+    {
+      "id": "I06",
+      "registered": false,
+      "defect": "score is the mean over residues, not the best residue",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_ipsae.py::test_matches_the_loop_version[5.0-0]"
+    },
+    {
+      "id": "I07",
+      "registered": false,
+      "defect": "the combined score is the smaller direction",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_ipsae.py::test_one_residue_pair_worked_by_hand"
+    },
+    {
+      "id": "I08",
+      "registered": false,
+      "defect": "average over all partners, not only those below the cutoff",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_ipsae.py::test_matches_the_loop_version[5.0-0]"
+    },
+    {
+      "id": "I09",
+      "registered": false,
+      "defect": "wrong power in the TM-score term",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_ipsae.py::test_matches_the_loop_version[5.0-0]"
+    },
+    {
+      "id": "I10",
+      "registered": false,
+      "defect": "accept a negative PAE value",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_ipsae.py::test_bad_input_is_refused[pae3-asym3-negative]"
+    },
+    {
+      "id": "I11",
+      "registered": false,
+      "defect": "accept the same chain on both sides",
+      "outcome": "killed",
+      "first_failing_test": "tests/unit/test_ipsae.py::test_same_chain_or_missing_chain_is_refused"
+    }
+  ],
+  "not_run": [
+    {
+      "id": "R2",
+      "defect": "pooled SD across designs instead of within",
+      "reason": "not expressible: a CounterScreen holds one design, so the wrong sum cannot be written"
+    },
+    {
+      "id": "R3",
+      "defect": "skip gate G3",
+      "reason": "outside the margin, noise and ipSAE code; belongs to the gate contract tests"
+    },
+    {
+      "id": "R5",
+      "defect": "crystal pose as a control seed",
+      "reason": "outside this code; belongs to the control-panel provenance tests"
+    },
+    {
+      "id": "R6",
+      "defect": "write to results/raw from analyze",
+      "reason": "outside this code; belongs to the immutability checks"
+    },
+    {
+      "id": "R7",
+      "defect": "bootstrap reported before the hierarchical model",
+      "reason": "the statistics code is not written yet (V3)"
+    },
+    {
+      "id": "P1",
+      "defect": "pair margins by position instead of seed",
+      "reason": "no effect: arms are sorted by seed and must share the same seeds, so position equals seed"
+    }
+  ]
+}

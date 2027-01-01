@@ -97,9 +97,10 @@ relying on a detail.
   score.
 - **Sources.**
   - actifpTM: https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11925850/
-- **Status here.** Planned for V2. ipSAE keeps only residue pairs below the
-  PAE cutoff, so padding should not change it. That is a property to test, not
-  a fact to assume.
+- **Status here.** Tested for ipSAE (`tests/property/test_ipsae_properties.py`).
+  ipSAE keeps only residue pairs below the PAE cutoff, and padding with
+  residues that pass nothing leaves it unchanged. This holds for ipSAE only.
+  Scores such as ipTM that use all interchain pairs are not covered.
 
 ### T-05 Memorised structures read as skill
 
